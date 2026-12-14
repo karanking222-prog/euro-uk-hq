@@ -1,4 +1,4 @@
-import os, json, re, random, datetime, subprocess, sys, urllib.request, urllib.parse
+import os, json, re, time, random, datetime, subprocess, sys, urllib.request, urllib.parse
 
 subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "google-genai", "groq"])
 from google import genai
@@ -54,17 +54,23 @@ def call_ai(past_topics):
     gem_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if gem_key:
         c = genai.Client(api_key=gem_key)
-        for m in ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3-flash-preview"]:
+        for m in ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3.5-flash-lite"]:
             try:
                 r = c.models.generate_content(model=m, contents=prompt, config={"response_mime_type": "application/json"})
                 return json.loads(r.text)
             except Exception as e:
-                print(m, "skipped:", e)
+                print(m, "retrying:", e)
+                time.sleep(5)
     groq_key = os.environ.get("GROQ_API_KEY", "").strip()
     if groq_key:
         g = Groq(api_key=groq_key)
-        r = g.chat.completions.create(model="llama-3.3-70b-versatile", messages=[{"role": "user", "content": prompt}], response_format={"type": "json_object"})
-        return json.loads(r.choices[0].message.content)
+        live = [m.id for m in g.models.list().data if "whisper" not in m.id and "guard" not in m.id and "tts" not in m.id]
+        for m in live[:4]:
+            try:
+                r = g.chat.completions.create(model=m, messages=[{"role": "user", "content": prompt}], response_format={"type": "json_object"})
+                return json.loads(r.choices[0].message.content)
+            except Exception as e:
+                print(m, "skipped:", e)
     raise RuntimeError("All AI models failed")
 
 def main():
