@@ -1,0 +1,42 @@
+name: Euro UK Autonomous Pipeline
+on:
+  schedule:
+    - cron: '0 8 * * *'
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    env:
+      TZ: Asia/Kolkata
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      SMTP_USER: ${{ secrets.SMTP_USER }}
+      SMTP_PASS: ${{ secrets.SMTP_PASS }}
+      SMTP_FROM: ${{ secrets.SMTP_FROM }}
+      BLOGGER_DRAFT_EMAIL: ${{ secrets.BLOGGER_DRAFT_EMAIL }}
+      TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+      TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run Generator or Approver
+        run: |
+          TODAY=$(date +%Y-%m-%d)
+          HOUR=$(date +%H)
+          if [ "$HOUR" -ge 13 ] && ! grep -q "$TODAY" history.json 2>/dev/null; then
+            python run_daily.py
+          else
+            python approve_post.py
+          fi
+      - name: Commit State
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+          git add history.json pending_post.json 2>/dev/null || true
+          git diff --staged --quiet || git commit -m "Update state"
+          git push
