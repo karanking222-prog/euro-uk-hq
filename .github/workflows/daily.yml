@@ -28,10 +28,10 @@ jobs:
         run: |
           TODAY=$(date +%Y-%m-%d)
           HOUR=$(date +%H)
-          if [ "$HOUR" -ge 13 ] && ! grep -q "$TODAY" history.json 2>/dev/null; then
-            python run_daily.py
-          else
+          if grep -q '"pending"' pending_post.json 2>/dev/null; then
             python approve_post.py
+          elif [ "$HOUR" -ge 13 ] && ! grep -q "$TODAY" history.json 2>/dev/null; then
+            python run_daily.py
           fi
       - name: Commit State
         run: |
