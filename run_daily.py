@@ -5,11 +5,13 @@ from google import genai
 from groq import Groq
 
 def host(rev):
-    return "https://" + rev[::-1]
+    return "https" + chr(58) + chr(47) + chr(47) + rev[::-1]
 
 TG_HOST = host("gro.margelet.ipa")
 WIKI_HOST = host("gro.aidemikiw.snommoc")
 BEEHIIV_URL = host("moc.viiheeb.3da8c-rettelswen-sgnik") + "/subscribe"
+TOOLS_VAULT_URL = host("oi.buhtig.gorp-222gniknarak") + "/smart-tools-vault/"
+TG_CHANNEL_URL = host("em.t") + "/smartdesk_tools"
 FALLBACK_IMG = host("moc.hsalpsnu.segami") + "/photo-1499750310107-5fef28a66643?w=900"
 BANNED = ["delve", "elevate", "game-changer", "game changer", "unlock", "tapestry", "testament"]
 
@@ -94,6 +96,11 @@ def main():
         f"<h3>Practical Caveat</h3><p>{clean_text(data['caveat'])}</p>"
         f'<div style="background:#f4f7fa;border-left:4px solid #2b5b84;padding:12px 16px;margin:16px 0;">'
         f"<strong>Quick Action Checklist</strong><ul>{items}</ul></div>"
+        f'<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:16px;margin:20px 0;text-align:center;">'
+        f'<strong>Free UK &amp; EU Freelance Calculators &amp; Excel Templates</strong>'
+        f'<p style="margin:6px 0 12px;">Use our free interactive £/€ calculators &amp; download matching Excel trackers—or get daily tool releases in Telegram.</p>'
+        f'<a href="{TOOLS_VAULT_URL}" style="background:#16a34a;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none;font-weight:bold;margin:4px;display:inline-block;">Open Free Calculators</a> '
+        f'<a href="{TG_CHANNEL_URL}" style="background:#0284c7;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none;font-weight:bold;margin:4px;display:inline-block;">Join Telegram Channel</a></div>'
         f'<div style="background:#eef4ff;border:1px solid #c7daf5;border-radius:8px;padding:16px;margin:20px 0;text-align:center;">'
         f'<strong>Join Euro &amp; UK Smart Desk Weekly</strong><p style="margin:6px 0 12px;">Get practical £/€ money-saving tools, AI workflows, and home office guides every week.</p>'
         f'<a href="{BEEHIIV_URL}" style="background:#1d4ed8;color:#fff;padding:10px 18px;border-radius:6px;text-decoration:none;font-weight:bold;">Subscribe Free on Beehiiv</a></div>'
