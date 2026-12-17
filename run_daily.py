@@ -56,7 +56,7 @@ def call_ai(past_topics):
     gem_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if gem_key:
         c = genai.Client(api_key=gem_key)
-        for m in ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3.5-flash-lite"]:
+        for m in ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3-flash-preview"]:
             try:
                 r = c.models.generate_content(model=m, contents=prompt, config={"response_mime_type": "application/json"})
                 return json.loads(r.text)
@@ -78,6 +78,15 @@ def call_ai(past_topics):
 def main():
     ist = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
     today = datetime.datetime.now(ist).strftime("%Y-%m-%d")
+
+    pending = load_json("pending_post.json", {})
+    if pending.get("status") == "pending":
+        print("Draft already pending approval. Waiting patiently for YES.")
+        return
+    if pending.get("date") == today and pending.get("status") == "published":
+        print("Already published today.")
+        return
+
     history = load_json("history.json", [])
     used_topics = {h.get("topic", "") for h in history}
     used_imgs = {h.get("image_url", "") for h in history}
