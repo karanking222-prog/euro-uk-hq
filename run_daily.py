@@ -36,7 +36,7 @@ def find_unique_image(q_img, used_imgs):
         random.shuffle(pages)
         for p in pages:
             u = p.get("imageinfo", [{}])[0].get("thumburl", "")
-            if u.startswith("https://") and u not in used_imgs and not u.lower().endswith(".svg"):
+            if u.startswith("https://") and u not in used_imgs and not any(b in u.lower() for b in [".svg",".pdf","logo","icon","map","flag","portrait","headshot"]):
                 return u
     except Exception as e:
         print("Image search skipped:", e)
@@ -85,6 +85,10 @@ def main():
         return
     if pending.get("date") == today and pending.get("status") == "published":
         print("Already published today.")
+        return
+
+    if os.environ.get("CAN_GENERATE", "true").strip().lower() != "true":
+        print("Outside IST schedule window.")
         return
 
     history = load_json("history.json", [])
