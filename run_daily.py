@@ -40,24 +40,24 @@ def call_llm_json(prompt, temp=0.5):
         try:
             mdata = http_json(host("moc.sipaelgoog.egaugnalevitareneg") + SLASH + "v1beta" + SLASH + "models?key=" + gem_key)
             skip = ("tts", "image", "audio", "embedding", "vision", "lite")
-            models = [m["name"].replace("models/", "") for m in mdata.get("models",) if "generateContent" in m.get("supportedGenerationMethods",) and "flash" in m["name"].lower() and not any(x in m["name"].lower() for x in skip)]
+            models = [m["name"].replace("models/", "") for m in mdata.get("models", list()) if "generateContent" in m.get("supportedGenerationMethods", list()) and "flash" in m["name"].lower() and not any(x in m["name"].lower() for x in skip)]
             models = list(dict.fromkeys(["gemini-2.5-flash", "gemini-2.0-flash"] + models))
             for m in models[:4]:
                 try:
                     res = http_json(host("moc.sipaelgoog.egaugnalevitareneg") + SLASH + "v1beta" + SLASH + "models" + SLASH + m + ":generateContent?key=" + gem_key, {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"temperature": temp, "responseMimeType": "application/json"}})
-                    return extract_json(res["candidates"]["content"]["parts"]["text"])
+                    return extract_json(res["candidates"][0]["content"]["parts"][0]["text"])
                 except Exception as e: print(f"Gemini {m} error:", e)
         except Exception as e: print("Gemini list error:", e)
     groq_key = os.environ.get("GROQ_API_KEY", "").strip()
     if groq_key:
         try:
             mres = http_json(host("moc.qorg.ipa") + SLASH + "openai" + SLASH + "v1" + SLASH + "models", headers={"Authorization": "Bearer " + groq_key})
-            discovered = [m["id"] for m in mres.get("data",) if "llama" in m["id"].lower() and "guard" not in m["id"].lower() and "whisper" not in m["id"].lower()]
+            discovered = [m["id"] for m in mres.get("data", list()) if "llama" in m["id"].lower() and "guard" not in m["id"].lower() and "whisper" not in m["id"].lower()]
             models = list(dict.fromkeys(["llama-3.3-70b-versatile", "llama-3.1-8b-instant"] + discovered))
             for m in models[:4]:
                 try:
                     res = http_json(host("moc.qorg.ipa") + SLASH + "openai" + SLASH + "v1" + SLASH + "chat" + SLASH + "completions", {"model": m, "messages": [{"role": "user", "content": prompt}], "temperature": temp, "response_format": {"type": "json_object"}}, headers={"Authorization": "Bearer " + groq_key})
-                    return extract_json(res["choices"]["message"]["content"])
+                    return extract_json(res["choices"][0]["message"]["content"])
                 except Exception as e: print(f"Groq {m} error:", e)
         except Exception as e: print("Groq list error:", e)
     raise RuntimeError("All AI models failed")
@@ -69,7 +69,8 @@ def find_unique_image(q_img, used_imgs):
         pages = list(res.get("query", {}).get("pages", {}).values())
         random.shuffle(pages)
         for p in pages:
-            u = p.get("imageinfo", [{}])["thumburl"] if p.get("imageinfo") else ""
+            info = p.get("imageinfo", list())
+            u = info[0].get("thumburl", "") if info else ""
             if u.startswith(HTTPS) and u not in used_imgs and not any(b in u.lower() for b in [DOT + "svg", DOT + "pdf", "logo", "icon", "map", "flag", "portrait", "headshot"]):
                 return u
     except Exception as e: print("Image search skipped:", e)
@@ -97,14 +98,14 @@ def tg_notify(text):
         http_json(f"{TG_HOST}{SLASH}bot{tok}{SLASH}sendMessage", {"chat_id": cid, "text": text})
 def fetch_engine1_history():
     gh_tok = os.environ.get("GITHUB_TOKEN", "").strip()
-    if not gh_tok: return
+    if not gh_tok: return list()
     try:
         url = host("moc.buhtig.ipa") + SLASH + "repos" + SLASH + "karanking222-prog" + SLASH + "women-lifestyle-hq" + SLASH + "contents" + SLASH + "history" + DOT + "json"
         res = http_json(url, headers={"Authorization": "Bearer " + gh_tok, "Accept": "application/vnd.github.raw+json"})
-        return res if isinstance(res, list) else
+        return res if isinstance(res, list) else list()
     except Exception as e:
         print("Engine 1 fetch note:", e)
-        return
+        return list()
 def send_daily_executive_report(today, e2_history):
     e1_history = fetch_engine1_history()
     e1_today = [h for h in e1_history if isinstance(h, dict) and h.get("date") == today]
@@ -113,7 +114,7 @@ def send_daily_executive_report(today, e2_history):
     e2_title = e2_today[-1].get("title", "No post logged today") if e2_today else "Pending / Not run today"
     e1_total = len(e1_history)
     e2_total = len(e2_history)
-    e2_milestone = "READY for PartnerStack & Impact.com!" if e2_total >= 10 else f"{10 - e2_total} more posts to PartnerStack/Impact threshold"
+    e2_milestone = "READY for PartnerStack & Impact!" if e2_total >= 10 else f"{10 - e2_total} more posts to PartnerStack/Impact threshold"
     report = (
         f"DAILY EXECUTIVE REPORT ({today})" + NL +
         "--------------------------------" + NL +
@@ -132,7 +133,7 @@ def send_daily_executive_report(today, e2_history):
 def main():
     ist = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
     today = datetime.datetime.now(ist).strftime("%Y-%m-%d")
-    history = load_json("history" + DOT + "json",)
+    history = load_json("history" + DOT + "json", list())
     if any(isinstance(h, dict) and h.get("date") == today for h in history):
         print("Already published today:", today)
         return
