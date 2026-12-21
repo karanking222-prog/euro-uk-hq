@@ -101,19 +101,18 @@ def build_html(title, img, data):
     c1 = el("div", el("strong", "Free UK & EU Freelance Calculators & Excel Templates") + el("p", "Use our free interactive GBP/EUR calculators & download matching Excel trackers.") + lnk(TOOLS_URL, "Open Free Calculators", "#16a34a") + lnk(TG_CHAN, "Join Telegram Channel", "#0284c7"), "background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:16px;margin:20px 0;text-align:center;")
     c2 = el("div", el("strong", "Join Euro & UK Smart Desk Weekly") + el("p", "Get practical GBP/EUR money-saving tools and AI workflows every week.") + lnk(BEEHIIV_URL, "Subscribe Free on Beehiiv", "#1d4ed8"), "background:#eef4ff;border:1px solid #c7daf5;border-radius:8px;padding:16px;margin:20px 0;text-align:center;")
     return el("p", im) + el("p", clean_text(data["intro"])) + secs + el("h3", "Practical Caveat") + el("p", clean_text(data["caveat"])) + ck + c1 + c2
+def publish_post(today, history, topic, title, data, score):
+    img = find_unique_image(data.get("image_query", "minimalist workspace"), {h.get("image_url", "") for h in history if isinstance(h, dict)})
+    send_blogger_email(title, build_html(title, img, data))
+    history.append({"date": today, "post_number": len(history) + 1, "topic": topic, "title": title, "image_url": img, "audit_score": score})
+    save_json("history" + DOT + "json", history)
+    save_json("pending_post" + DOT + "json", {"status": "published", "date": today, "title": title, "audit_score": score})
+    tg_notify(f"[Euro & UK Smart Desk] Auto-Published Live! (#{len(history)}){NL}Headline: {title}{NL}Fact-Check & Audit: {score}% PASS")
+    send_daily_report(today, history)
+    print("Done:", title)
 def main():
     print("Starting Euro & UK Smart Desk...")
     today = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=5, minutes=30))).strftime("%Y-%m-%d")
     history = load_json("history" + DOT + "json", list())
-    if any(isinstance(h, dict) and h.get("date") == today for h in history):
-        print("Already published today:", today)
-        return
+    if any(isinstance(h, dict) and h.get("date") == today for h in history): return print("Already published today:", today)
     avoid = ", ".join(list({h.get("topic", "") for h in history if isinstance(h, dict)})[-15:]) or "none"
-    gp = f"Senior editor of Euro & UK Smart Desk (British English for UK/EU readers). Invent ONE fresh topic (never repeat: {avoid}) on AI productivity/invoicing tools in GBP/EUR OR small-space home office/energy-saving habits in UK/Europe. Write a 500-word guide with GBP (£) and EUR (€) context, 1 caveat, 4 checklist items. Return strict JSON: topic, image_query (2-3 simple words), title, intro, sec1_h, sec1_b, sec2_h, sec2_b, sec3_h, sec3_b, caveat, checklist (4 short strings)."
-    data = call_llm_json(gp, temp=0.5)
-    score, passed, reason = audit_article(data)
-    if not passed:
-        data = call_llm_json(gp + f" Fix audit: {reason}", temp=0.3)
-        score, passed, reason = audit_article(data)
-    topic, title = clean_text(data.get("topic", "UK & EU Smart Desk")), clean_text(data.get("title", "Smart Desk Guide"))
-    if not passed or len(clean_text(data.get("intro", ""))) < 40:
