@@ -4,15 +4,11 @@ from email.mime.multipart import MIMEMultipart
 DOT, SLASH, NL, LT, GT = chr(46), chr(47), chr(10), chr(60), chr(62)
 HTTPS = "https:" + SLASH + SLASH
 def host(r): return HTTPS + r[::-1]
-TG_HOST = host("gro.margelet.ipa")
-WIKI_HOST = host("gro.aidemikiw.snommoc")
-GEM_HOST = host("moc.sipaelgoog.egaugnalevitareneg")
-GROQ_HOST = host("moc.qorg.ipa")
-GH_HOST = host("moc.buhtig.ipa")
+TG_HOST, WIKI_HOST = host("gro.margelet.ipa"), host("gro.aidemikiw.snommoc")
+GEM_HOST, GROQ_HOST, GH_HOST = host("moc.sipaelgoog.egaugnalevitareneg"), host("moc.qorg.ipa"), host("moc.buhtig.ipa")
 BEEHIIV_URL = host("moc.viiheeb.3da8c-rettelswen-sgnik") + SLASH + "subscribe"
 TOOLS_URL = host("oi.buhtig.gorp-222gniknarak") + SLASH + "smart-tools-vault" + SLASH
-TG_CHAN = host("em.t") + SLASH + "smartdesk_tools"
-FALLBACK_IMG = host("moc.hsalpsnu.segami") + SLASH + "photo-1499750310107-5fef28a66643?w=900"
+TG_CHAN, FALLBACK_IMG = host("em.t") + SLASH + "smartdesk_tools", host("moc.hsalpsnu.segami") + SLASH + "photo-1499750310107-5fef28a66643?w=900"
 BANNED = ["delve", "elevate", "game-changer", "game changer", "unlock", "tapestry", "testament"]
 def load_json(p, d):
     if os.path.exists(p):
@@ -29,8 +25,7 @@ def http_json(url, payload=None, headers=None):
     if payload is not None: hdrs["Content-Type"] = "application/json"
     if headers: hdrs.update(headers)
     body = json.dumps(payload).encode("utf-8") if payload is not None else None
-    with urllib.request.urlopen(urllib.request.Request(url, data=body, headers=hdrs), timeout=45) as r:
-        return json.loads(r.read().decode("utf-8"))
+    with urllib.request.urlopen(urllib.request.Request(url, data=body, headers=hdrs), timeout=45) as r: return json.loads(r.read().decode("utf-8"))
 def extract_json(text):
     c = NL.join(ln for ln in text.strip().splitlines() if not ln.strip().startswith("```")).strip()
     s, e = c.find("{"), c.rfind("}")
