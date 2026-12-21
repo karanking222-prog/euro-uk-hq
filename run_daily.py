@@ -38,11 +38,7 @@ def call_llm_json(prompt, temp=0.5):
     gk = os.environ.get("GEMINI_API_KEY", "").strip()
     if gk:
         gbase = GEM_HOST + SLASH + "v1beta" + SLASH + "models"
-        try:
-            ml = http_json(gbase + "?key=" + gk).get("models", list())
-            disc = [m["name"].replace("models/", "") for m in ml if "generateContent" in m.get("supportedGenerationMethods", list()) and "flash" in m["name"].lower() and not any(x in m["name"].lower() for x in ("tts", "image", "audio", "embedding", "vision"))]
-        except Exception: disc = list()
-        for m in list(dict.fromkeys(["gemini-3.5-flash", "gemini-3-flash-preview", "gemini-2.5-flash"] + disc))[:5]:
+        for m in ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"]:
             try:
                 res = http_json(gbase + SLASH + m + ":generateContent?key=" + gk, {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"temperature": temp, "responseMimeType": "application/json"}})
                 return extract_json(res["candidates"][0]["content"]["parts"][0]["text"])
@@ -50,11 +46,7 @@ def call_llm_json(prompt, temp=0.5):
     qk = os.environ.get("GROQ_API_KEY", "").strip()
     if qk:
         qbase = GROQ_HOST + SLASH + "openai" + SLASH + "v1"
-        try:
-            gl = http_json(qbase + SLASH + "models", headers={"Authorization": "Bearer " + qk}).get("data", list())
-            gdisc = [m["id"] for m in gl if not any(x in m["id"].lower() for x in ("whisper", "guard", "tts"))]
-        except Exception: gdisc = list()
-        for m in list(dict.fromkeys(["llama-3.3-70b-versatile"] + gdisc))[:4]:
+        for m in ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"]:
             try:
                 res = http_json(qbase + SLASH + "chat" + SLASH + "completions", {"model": m, "messages": [{"role": "user", "content": prompt}], "temperature": temp, "response_format": {"type": "json_object"}}, headers={"Authorization": "Bearer " + qk})
                 return extract_json(res["choices"][0]["message"]["content"])
@@ -117,3 +109,11 @@ def main():
         print("Already published today:", today)
         return
     avoid = ", ".join(list({h.get("topic", "") for h in history if isinstance(h, dict)})[-15:]) or "none"
+    gp = f"Senior editor of Euro & UK Smart Desk (British English for UK/EU readers). Invent ONE fresh topic (never repeat: {avoid}) on AI productivity/invoicing tools in GBP/EUR OR small-space home office/energy-saving habits in UK/Europe. Write a 500-word guide with GBP (£) and EUR (€) context, 1 caveat, 4 checklist items. Return strict JSON: topic, image_query (2-3 simple words), title, intro, sec1_h, sec1_b, sec2_h, sec2_b, sec3_h, sec3_b, caveat, checklist (4 short strings)."
+    data = call_llm_json(gp, temp=0.5)
+    score, passed, reason = audit_article(data)
+    if not passed:
+        data = call_llm_json(gp + f" Fix audit: {reason}", temp=0.3)
+        score, passed, reason = audit_article(data)
+    topic, title = clean_text(data.get("topic", "UK & EU Smart Desk")), clean_text(data.get("title", "Smart Desk Guide"))
+    if not passed or len(clean_text(data.get("intro", ""))) < 40:
