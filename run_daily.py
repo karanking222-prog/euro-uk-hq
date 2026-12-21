@@ -3,8 +3,10 @@ from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 DOT, SLASH, NL, LT, GT = chr(46), chr(47), chr(10), chr(60), chr(62)
 HTTPS = "https:" + SLASH + SLASH
-TG_HOST, WIKI_HOST = HTTPS + "api" + DOT + "telegram" + DOT + "org", HTTPS + "commons" + DOT + "wikimedia" + DOT + "org"
-GEM_HOST, GROQ_HOST = HTTPS + "generativelanguage" + DOT + "googleapis" + DOT + "com", HTTPS + "api" + DOT + "groq" + DOT + "com"
+TG_HOST = HTTPS + "api" + DOT + "telegram" + DOT + "org"
+WIKI_HOST = HTTPS + "commons" + DOT + "wikimedia" + DOT + "org"
+GEM_HOST = HTTPS + "generativelanguage" + DOT + "googleapis" + DOT + "com"
+GROQ_HOST = HTTPS + "api" + DOT + "groq" + DOT + "com"
 GH_HOST = HTTPS + "api" + DOT + "github" + DOT + "com"
 BEEHIIV_URL = HTTPS + "kings-newsletter-c8ad3" + DOT + "beehiiv" + DOT + "com" + SLASH + "subscribe"
 TOOLS_URL = HTTPS + "karanking222-prog" + DOT + "github" + DOT + "io" + SLASH + "smart-tools-vault" + SLASH
