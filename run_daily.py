@@ -76,7 +76,7 @@ def find_unique_image(q_img, used_imgs):
     except Exception as e: print("Image search skipped:", e)
     return FALLBACK_IMG
 def audit_article(data):
-    prompt = f"You are a strict fact-checker and editorial auditor for Euro & UK Smart Desk (British English practical guide for UK & EU readers). Audit this JSON article: {json.dumps(data)}. Verify: 1) Realistic GBP (£) and EUR (€) pricing context with no fabricated statistics or false claims, 2) Clear practical advice and honest caveat, 3) No raw URLs or spam. Return ONLY JSON with keys: score (integer 0 to 100), passed (boolean, true ONLY if score == 100), reason (one short sentence)."
+    prompt = f"You are a strict fact-checker and editorial auditor for Euro & UK Smart Desk (British English practical guide for UK & EU readers). Audit this JSON article: {json.dumps(data)}. Verify: 1) Realistic GBP and EUR pricing context with no fabricated statistics or false claims, 2) Clear practical advice and honest caveat, 3) No raw URLs or spam. Return ONLY JSON with keys: score (integer 0 to 100), passed (boolean, true ONLY if score == 100), reason (one short sentence)."
     res = call_llm_json(prompt, temp=0.1)
     score = int(res.get("score", 0))
     passed = bool(res.get("passed", False)) and score == 100
@@ -115,20 +115,7 @@ def send_daily_executive_report(today, e2_history):
     e1_total = len(e1_history)
     e2_total = len(e2_history)
     e2_milestone = "READY for PartnerStack & Impact!" if e2_total >= 10 else f"{10 - e2_total} more posts to PartnerStack/Impact threshold"
-    report = (
-        f"DAILY EXECUTIVE REPORT ({today})" + NL +
-        "--------------------------------" + NL +
-        f"1. ENGINE 1: Pothigai Edit (India INR)" + NL +
-        f"   - Today: {e1_title}" + NL +
-        f"   - Audit: {'100% PASS' if e1_today else 'N/A'} | Logged Posts: {e1_total}" + NL +
-        f"   - Monetization: Amazon India Tag Active | Cuelinks Pending" + NL + NL +
-        f"2. ENGINE 2: Euro & UK Smart Desk (£/€)" + NL +
-        f"   - Today: {e2_title}" + NL +
-        f"   - Audit: {'100% PASS' if e2_today else 'N/A'} | Logged Posts: {e2_total}" + NL +
-        f"   - Monetization: Beehiiv Live | {e2_milestone}" + NL +
-        "--------------------------------" + NL +
-        f"STATUS: Both engines running 100% autonomous (Zero manual approval)."
-    )
+    report = f"DAILY EXECUTIVE REPORT ({today}){NL}--------------------------------{NL}1. ENGINE 1: Pothigai Edit (India INR){NL}   - Today: {e1_title}{NL}   - Audit: {'100% PASS' if e1_today else 'N/A'} | Logged Posts: {e1_total}{NL}   - Monetization: Amazon India Tag Active | Cuelinks Pending{NL}{NL}2. ENGINE 2: Euro & UK Smart Desk (£/€){NL}   - Today: {e2_title}{NL}   - Audit: {'100% PASS' if e2_today else 'N/A'} | Logged Posts: {e2_total}{NL}   - Monetization: Beehiiv Live | {e2_milestone}{NL}--------------------------------{NL}STATUS: Both engines running 100% autonomous (Zero manual approval)."
     tg_notify(report)
 def main():
     ist = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
@@ -140,9 +127,4 @@ def main():
     used_topics = {h.get("topic", "") for h in history if isinstance(h, dict)}
     used_imgs = {h.get("image_url", "") for h in history if isinstance(h, dict)}
     avoid = ", ".join(list(used_topics)[-15:]) or "none yet"
-    gen_prompt = (
-        "You are the senior editor of Euro & UK Smart Desk, writing in crisp British English for readers in the UK, Germany, Switzerland, Ireland, and the Netherlands. "
-        f"Invent ONE fresh, high-value practical topic (never repeat: {avoid}) covering either: "
-        "(a) AI productivity & invoicing/scheduling software for UK/EU freelancers and small teams in £/€, OR "
-        "(b) practical small-space flat organisation, home office ergonomics, or winter energy-saving habits in the UK/Europe. "
-        "Write a 500-word practical guide with real pricing context in £ GBP and € EUR, one honest caveat, and 4 checklist items. "
+    gen_prompt = f"You are the senior editor of Euro & UK Smart Desk, writing in crisp British English for readers in the UK, Germany, Switzerland, Ireland, and the Netherlands. Invent ONE fresh, high-value practical topic (never repeat: {avoid}) covering either: (a) AI productivity and invoicing/scheduling software for UK/EU freelancers and small teams in GBP/EUR, OR (b) practical small-space flat organisation, home office ergonomics, or winter energy-saving habits in the UK/Europe. Write a 500-word practical guide with real pricing context in GBP (£) and EUR (€), one honest caveat, and 4 checklist items. Return strict JSON with keys: topic, image_query (2-3 simple English words for photo search), title, intro, sec1_h, sec1_b, sec2_h, sec2_b, sec3_h, sec3_b, caveat, checklist (list of 4 short items). No markdown, no banned AI buzzwords."
