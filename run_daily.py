@@ -64,7 +64,7 @@ def find_unique_image(q_img, used_imgs):
     except Exception as e: print("Image skip:", e)
     return FALLBACK_IMG
 def audit_article(data):
-    res = call_llm_json(f"Strict fact-checker for Euro & UK Smart Desk (UK/EU British English guide). Audit JSON: {json.dumps(data)}. Verify realistic GBP/EUR context, no false claims/stats, practical advice, no spam/URLs. Return ONLY JSON: score (0-100 int), passed (bool, true ONLY if score==100), reason (1 short sentence).", temp=0.1)
+    res = call_llm_json(f"Strict fact-checker for Euro & UK Smart Desk (UK/EU guide). Audit JSON: {json.dumps(data)}. Verify realistic GBP/EUR context, no false claims, practical advice, no URLs. Return ONLY JSON: score (0-100 int), passed (bool, true ONLY if score==100), reason (1 short sentence).", temp=0.1)
     sc = int(res.get("score", 0))
     return sc, bool(res.get("passed", False)) and sc == 100, str(res.get("reason", "Done."))
 def send_blogger_email(subj, html_body):
