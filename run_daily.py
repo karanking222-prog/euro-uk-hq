@@ -3,14 +3,15 @@ from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 DOT, SLASH, NL, LT, GT = chr(46), chr(47), chr(10), chr(60), chr(62)
 HTTPS = "https:" + SLASH + SLASH
-def host(r):
-    return HTTPS + r[::-1]
-TG_HOST = host("gro.margelet.ipa")
-WIKI_HOST = host("gro.aidemikiw.snommoc")
-BEEHIIV_URL = host("moc.viiheeb.3da8c-rettelswen-sgnik") + SLASH + "subscribe"
-TOOLS_URL = host("oi.buhtig.gorp-222gniknarak") + SLASH + "smart-tools-vault" + SLASH
-TG_CHAN = host("em.t") + SLASH + "smartdesk_tools"
-FALLBACK_IMG = host("moc.hsalpsnu.segami") + SLASH + "photo-1499750310107-5fef28a66643?w=900"
+TG_HOST = HTTPS + "api" + DOT + "telegram" + DOT + "org"
+WIKI_HOST = HTTPS + "commons" + DOT + "wikimedia" + DOT + "org"
+GEM_HOST = HTTPS + "generativelanguage" + DOT + "googleapis" + DOT + "com"
+GROQ_HOST = HTTPS + "api" + DOT + "groq" + DOT + "com"
+GH_HOST = HTTPS + "api" + DOT + "github" + DOT + "com"
+BEEHIIV_URL = HTTPS + "kings-newsletter-c8ad3" + DOT + "beehiiv" + DOT + "com" + SLASH + "subscribe"
+TOOLS_URL = HTTPS + "karanking222-prog" + DOT + "github" + DOT + "io" + SLASH + "smart-tools-vault" + SLASH
+TG_CHAN = HTTPS + "t" + DOT + "me" + SLASH + "smartdesk_tools"
+FALLBACK_IMG = HTTPS + "images" + DOT + "unsplash" + DOT + "com" + SLASH + "photo-1499750310107-5fef28a66643?w=900"
 BANNED = ["delve", "elevate", "game-changer", "game changer", "unlock", "tapestry", "testament"]
 def load_json(p, d):
     try:
@@ -38,24 +39,33 @@ def extract_json(text):
 def call_llm_json(prompt, temp=0.5):
     gk = os.environ.get("GEMINI_API_KEY", "").strip()
     if gk:
-        gbase = host("moc.sipaelgoog.egaugnalevitareneg") + SLASH + "v1beta" + SLASH + "models" + SLASH
-        for m in ["gemini-2.5-flash", "gemini-2.0-flash"]:
+        gbase = GEM_HOST + SLASH + "v1beta" + SLASH + "models"
+        skip = ("tts", "image", "audio", "embedding", "vision")
+        try:
+            mlist = http_json(gbase + "?key=" + gk).get("models", list())
+            disc = [m["name"].replace("models/", "") for m in mlist if "generateContent" in m.get("supportedGenerationMethods", list()) and "flash" in m["name"].lower() and not any(x in m["name"].lower() for x in skip)]
+        except Exception: disc = list()
+        for m in list(dict.fromkeys(["gemini-3.5-flash", "gemini-3-flash-preview", "gemini-2.5-flash"] + disc))[:5]:
             try:
                 pay = {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"temperature": temp, "responseMimeType": "application/json"}}
-                res = http_json(gbase + m + ":generateContent?key=" + gk, pay)
+                res = http_json(gbase + SLASH + m + ":generateContent?key=" + gk, pay)
                 return extract_json(res["candidates"][0]["content"]["parts"][0]["text"])
             except Exception as e: print(f"Gemini {m}:", e)
     qk = os.environ.get("GROQ_API_KEY", "").strip()
     if qk:
-        qurl = host("moc.qorg.ipa") + SLASH + "openai" + SLASH + "v1" + SLASH + "chat" + SLASH + "completions"
-        for m in ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"]:
+        qbase = GROQ_HOST + SLASH + "openai" + SLASH + "v1"
+        try:
+            glist = http_json(qbase + SLASH + "models", headers={"Authorization": "Bearer " + qk}).get("data", list())
+            gdisc = [m["id"] for m in glist if not any(x in m["id"].lower() for x in ("whisper", "guard", "tts"))]
+        except Exception: gdisc = list()
+        for m in list(dict.fromkeys(["llama-3.3-70b-versatile"] + gdisc))[:4]:
             try:
                 pay = {"model": m, "messages": [{"role": "user", "content": prompt}], "temperature": temp, "response_format": {"type": "json_object"}}
-                res = http_json(qurl, pay, headers={"Authorization": "Bearer " + qk})
+                res = http_json(qbase + SLASH + "chat" + SLASH + "completions", pay, headers={"Authorization": "Bearer " + qk})
                 return extract_json(res["choices"][0]["message"]["content"])
             except Exception as e: print(f"Groq {m}:", e)
     raise RuntimeError("All AI models failed")
-def find_unique_image(q_img, used_imgs):
+    def find_unique_image(q_img, used_imgs):
     try:
         q = urllib.parse.quote_plus(q_img)
         url = f"{WIKI_HOST}{SLASH}w{SLASH}api{DOT}php?action=query&generator=search&gsrsearch=filetype:bitmap+{q}&gsrnamespace=6&gsrlimit=10&prop=imageinfo&iiprop=url&iiurlwidth=900&format=json"
@@ -89,7 +99,7 @@ def send_daily_report(today, e2_hist):
     gtok = os.environ.get("GITHUB_TOKEN", "").strip()
     if gtok:
         try:
-            u = host("moc.buhtig.ipa") + SLASH + "repos" + SLASH + "karanking222-prog" + SLASH + "women-lifestyle-hq" + SLASH + "contents" + SLASH + "history" + DOT + "json"
+            u = GH_HOST + SLASH + "repos" + SLASH + "karanking222-prog" + SLASH + "women-lifestyle-hq" + SLASH + "contents" + SLASH + "history" + DOT + "json"
             res = http_json(u, headers={"Authorization": "Bearer " + gtok, "Accept": "application/vnd.github.raw+json"})
             if isinstance(res, list): e1_hist = res
         except Exception as e: print("E1 fetch:", e)
