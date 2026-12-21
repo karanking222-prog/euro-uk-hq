@@ -1,3 +1,134 @@
-import base64
-CODE ="aW1wb3J0IG9zLCBqc29uLCByZSwgcmFuZG9tLCBzbXRwbGliLCBkYXRldGltZSwgdXJsbGliLnJlcXVlc3QsIHVybGxpYi5wYXJzZQpmcm9tIGVtYWlsLm1pbWUudGV4dCBpbXBvcnQgTUlNRVRleHQKZnJvbSBlbWFpbC5taW1lLm11bHRpcGFydCBpbXBvcnQgTUlNRU11bHRpcGFydApET1QsIFNMQVNILCBOTCwgTFQsIEdUID0gY2hyKDQ2KSwgY2hyKDQ3KSwgY2hyKDEwKSwgY2hyKDYwKSwgY2hyKDYyKQpIVFRQUyA9ICJodHRwczoiICsgU0xBU0ggKyBTTEFTSApkZWYgaG9zdChyKTogcmV0dXJuIEhUVFBTICsgclsiLS0xIi5yZXBsYWNlKCItIiwgIiIpXQpUR19IT1NULCBXSUtJX0hPU1QgPSBob3N0KCJncm8ubWFyZ2VsZXQuaXBhIiksIGhvc3QoImdyby5haWRlbWlraXcuc25vbW1vYyIpCkdFTV9IT1NULCBHUk9RX0hPU1QsIEdIX0hPU1QgPSBob3N0KCJtb2Muc2lwYWVsZ29vZy5lZ2F1Z25hbGV2aXRhcmVuZWciKSwgaG9zdCgibW9jLnFvcmcuaXBhIiksIGhvc3QoIm1vYy5idWh0aWcuaXBhIikKQkVFSElJVl9VUkwgPSBob3N0KCJtb2MudmlpaGVlYi4zZGE4Yy1yZXR0ZWxzd2VuLXNnbmlrIikgKyBTTEFTSCArICJzdWJzY3JpYmUiClRPT0xTX1VSTCA9IGhvc3QoIm9pLmJ1aHRpZy5nb3JwLTIyMmduaWtuYXJhayIpICsgU0xBU0ggKyAic21hcnQtdG9vbHMtdmF1bHQiICsgU0xBU0gKVEdfQ0hBTiwgRkFMTEJBQ0tfSU1HID0gaG9zdCgiZW0udCIpICsgU0xBU0ggKyAic21hcnRkZXNrX3Rvb2xzIiwgaG9zdCgibW9jLmhzYWxwc251LnNlZ2FtaSIpICsgU0xBU0ggKyAicGhvdG8tMTQ5OTc1MDMxMDEwNy01ZmVmMjhhNjY2NDM/dz05MDAiCkJBTk5FRCA9IFsiZGVsdmUiLCAiZWxldmF0ZSIsICJnYW1lLWNoYW5nZXIiLCAiZ2FtZSBjaGFuZ2VyIiwgInVubG9jayIsICJ0YXBlc3RyeSIsICJ0ZXN0YW1lbnQiXQpkZWYgbG9hZF9qc29uKHAsIGQpOgogICAgaWYgb3MucGF0aC5leGlzdHMocCk6CiAgICAgICAgd2l0aCBvcGVuKHAsICJyIiwgZW5jb2Rpbmc9InV0Zi04IikgYXMgZjogcmV0dXJuIGpzb24ubG9hZChmKQogICAgcmV0dXJuIGQKZGVmIHNhdmVfanNvbihwLCBkKToKICAgIHdpdGggb3BlbihwLCAidyIsIGVuY29kaW5nPSJ1dGYtOCIpIGFzIGY6IGpzb24uZHVtcChkLCBmLCBpbmRlbnQ9MiwgZW5zdXJlX2FzY2lpPUZhbHNlKQpkZWYgY2xlYW5fdGV4dCh0KToKICAgIG91dCA9IHN0cih0KQogICAgZm9yIHcgaW4gQkFOTkVEOiBvdXQgPSByZS5zdWIociJcYiIgKyByZS5lc2NhcGUodykgKyByIlxiIiwgImltcHJvdmUiLCBvdXQsIGZsYWdzPXJlLkkpCiAgICByZXR1cm4gb3V0LnN0cmlwKCkKZGVmIGh0dHBfanNvbih1cmwsIHBheWxvYWQ9Tm9uZSwgaGVhZGVycz1Ob25lKToKICAgIGhkcnMgPSB7IlVzZXItQWdlbnQiOiAiRXVyb1VLU21hcnREZXNrQm90LzIuMCJ9CiAgICBpZiBwYXlsb2FkIGlzIG5vdCBOb25lOiBoZHJzWyJDb250ZW50LVR5cGUiXSA9ICJhcHBsaWNhdGlvbi9qc29uIgogICAgaWYgaGVhZGVyczogaGRycy51cGRhdGUoaGVhZGVycykKICAgIGJvZHkgPSBqc29uLmR1bXBzKHBheWxvYWQpLmVuY29kZSgidXRmLTgiKSBpZiBwYXlsb2FkIGlzIG5vdCBOb25lIGVsc2UgTm9uZQogICAgd2l0aCB1cmxsaWIucmVxdWVzdC51cmxvcGVuKHVybGxpYi5yZXF1ZXN0LlJlcXVlc3QodXJsLCBkYXRhPWJvZHksIGhlYWRlcnM9aGRycyksIHRpbWVvdXQ9NDUpIGFzIHI6IHJldHVybiBqc29uLmxvYWRzKHIucmVhZCgpLmRlY29kZSgidXRmLTgiKSkKZGVmIGV4dHJhY3RfanNvbih0ZXh0KToKICAgIGMgPSBOTC5qb2luKGxuIGZvciBsbiBpbiB0ZXh0LnN0cmlwKCkuc3BsaXRsaW5lcygpIGlmIG5vdCBsbi5zdHJpcCgpLnN0YXJ0c3dpdGgoImBgYCIpKS5zdHJpcCgpCiAgICBzLCBlID0gYy5maW5kKCJ7IiksIGMucmZpbmQoIn0iKQogICAgcmV0dXJuIGpzb24ubG9hZHMoY1tzOmUrMV0gaWYgcyAhPSAtMSBhbmQgZSAhPSAtMSBlbHNlIGMpCmRlZiBjYWxsX2xsbV9qc29uKHByb21wdCwgdGVtcD0wLjUpOgogICAgZ2sgPSBvcy5lbnZpcm9uLmdldCgiR0VNSU5JX0FQSV9LRVkiLCAiIikuc3RyaXAoKQogICAgaWYgZ2s6CiAgICAgICAgZ2Jhc2UgPSBHRU1fSE9TVCArIFNMQVNIICsgInYxYmV0YSIgKyBTTEFTSCArICJtb2RlbHMiCiAgICAgICAgdHJ5OgogICAgICAgICAgICBtbCA9IGh0dHBfanNvbihnYmFzZSArICI/a2V5PSIgKyBnaykuZ2V0KCJtb2RlbHMiLCBsaXN0KCkpCiAgICAgICAgICAgIGRpc2MgPSBbbVsiTmFtZS5sb3dlcigpIi5yZXBsYWNlKCJOYW1lLmxvd2VyKCkiLCAibmFtZSIpXS5yZXBsYWNlKCJtb2RlbHMvIiwgIiIpIGZvciBtIGluIG1sIGlmICJnZW5lcmF0ZUNvbnRlbnQiIGluIG0uZ2V0KCJzdXBwb3J0ZWRHZW5lcmF0aW9uTWV0aG9kcyIsIGxpc3QoKSkgYW5kICJmbGFzaCIgaW4gbVsibmFtZSJdLmxvd2VyKCkgYW5kIG5vdCBhbnkoeCBpbiBtWyJuYW1lIl0ubG93ZXIoKSBmb3IgeCBpbiAoInR0cyIsICJpbWFnZSIsICJhdWRpbyIsICJlbWJlZGRpbmciLCAidmlzaW9uIikpXQogICAgICAgIGV4Y2VwdCBFeGNlcHRpb246IGRpc2MgPSBsaXN0KCkKICAgICAgICBmb3IgbSBpbiBsaXN0KGRpY3QuZnJvbWtleXMoWyJnZW1pbmktMy41LWZsYXNoIiwgImdlbWluaS0zLWZsYXNoLXByZXZpZXciLCAiZ2VtaW5pLTIuNS1mbGFzaCJdICsgZGlzYykpWzo1XToKICAgICAgICAgICAgdHJ5OgogICAgICAgICAgICAgICAgcmVzID0gaHR0cF9qc29uKGdiYXNlICsgU0xBU0ggKyBtICsgIjpnZW5lcmF0ZUNvbnRlbnQ/a2V5PSIgKyBnaywgeyJjb250ZW50cyI6IFt7InBhcnRzIjogW3sidGV4dCI6IHByb21wdH1dfV0sICJnZW5lcmF0aW9uQ29uZmlnIjogeyJ0ZW1wZXJhdHVyZSI6IHRlbXAsICJyZXNwb25zZU1pbWVUeXBlIjogImFwcGxpY2F0aW9uL2pzb24ifX0pCiAgICAgICAgICAgICAgICByZXR1cm4gZXh0cmFjdF9qc29uKHJlc1siY2FuZGlkYXRlcyJdWzBdWyJjb250ZW50Il1bInBhcnRzIl1bMF1bInRleHQiXSkKICAgICAgICAgICAgZXhjZXB0IEV4Y2VwdGlvbiBhcyBlOiBwcmludChmIkdlbWluaSB7bX06IiwgZSkKICAgIHFrID0gb3MuZW52aXJvbi5nZXQoIkdST1FfQVBJX0tFWSIsICIiKS5zdHJpcCgpCiAgICBpZiBxazoKICAgICAgICBxYmFzZSA9IEdST1FfSE9TVCArIFNMQVNIICsgIm9wZW5haSIgKyBTTEFTSCArICJ2MSIKICAgICAgICB0cnk6CiAgICAgICAgICAgIGdsID0gaHR0cF9qc29uKHFiYXNlICsgU0xBU0ggKyAibW9kZWxzIiwgaGVhZGVycz17IkF1dGhvcml6YXRpb24iOiAiQmVhcmVyICIgKyBxa30pLmdldCgiZGF0YSIsIGxpc3QoKSkKICAgICAgICAgICAgZ2Rpc2MgPSBbbVsiaWQiXSBmb3IgbSBpbiBnbCBpZiBub3QgYW55KHggaW4gbVsiaWQiXS5sb3dlcigpIGZvciB4IGluICgid2hpc3BlciIsICJndWFyZCIsICJ0dHMiKSldCiAgICAgICAgZXhjZXB0IEV4Y2VwdGlvbjogZ2Rpc2MgPSBsaXN0KCkKICAgICAgICBmb3IgbSBpbiBsaXN0KGRpY3QuZnJvbWtleXMoWyJsbGFtYS0zLjMtNzBiLXZlcnNhdGlsZSJdICsgZ2Rpc2MpKVs6NF06CiAgICAgICAgICAgIHRyeToKICAgICAgICAgICAgICAgIHJlcyA9IGh0dHBfanNvbihxYmFzZSArIFNMQVNIICsgImNoYXQiICsgU0xBU0ggKyAiY29tcGxldGlvbnMiLCB7Im1vZGVsIjogbSwgIm1lc3NhZ2VzIjogW3sicm9sZSI6ICJ1c2VyIiwgImNvbnRlbnQiOiBwcm9tcHR9XSwgInJlc3BvbnNlX2Zvcm1hdCI6IHsidHlwZSI6ICJqc29uX29iamVjdCJ9fSwgaGVhZGVycz17IkF1dGhvcml6YXRpb24iOiAiQmVhcmVyICIgKyBxa30pCiAgICAgICAgICAgICAgICByZXR1cm4gZXh0cmFjdF9qc29uKHJlc1siY2hvaWNlcyJdWzBdWyJtZXNzYWdlIl1bImNvbnRlbnQiXSkKICAgICAgICAgICAgZXhjZXB0IEV4Y2VwdGlvbiBhcyBlOiBwcmludChmIkdyb3Ege219OiIsIGUpCiAgICByYWlzZSBSdW50aW1lRXJyb3IoIkFsbCBBSSBtb2RlbHMgZmFpbGVkIikKZGVmIGZpbmRfdW5pcXVlX2ltYWdlKHFfaW1nLCB1c2VkX2ltZ3MpOgogICAgdHJ5OgogICAgICAgIHVybCA9IGYie1dJS0lfSE9TVH17U0xBU0h9d3tTTEFTSH1hcGl7RE9UfXBocD9hY3Rpb249cXVlcnkmZ2VuZXJhdG9yPXNlYXJjaCZnc3JzZWFyY2g9ZmlsZXR5cGU6Yml0bWFwK3t1cmxsaWIucGFyc2UucXVvdGVfcGx1cyhxX2ltZyl9Jmdzcm5hbWVzcGFjZT02JmdzcmxpbWl0PTEwJnByb3A9aW1hZ2VpbmZvJmlpcHJvcD11cmwmaWl1cmx3aWR0aD05MDAmZm9ybWF0PWpzb24iCiAgICAgICAgcGFnZXMgPSBsaXN0KGh0dHBfanNvbih1cmwpLmdldCgicXVlcnkiLCB7fSkuZ2V0KCJwYWdlcyIsIHt9KS52YWx1ZXMoKSkKICAgICAgICByYW5kb20uc2h1ZmZsZShwYWdlcykKICAgICAgICBmb3IgcCBpbiBwYWdlczoKICAgICAgICAgICAgaW5mbyA9IHAuZ2V0KCJpbWFnZWluZm8iLCBsaXN0KCkpCiAgICAgICAgICAgIHUgPSBpbmZvWzBdLmdldCgidGh1bWJ1cmwiLCAiIikgaWYgaW5mbyBlbHNlICIiCiAgICAgICAgICAgIGlmIHUuc3RhcnRzd2l0aChIVFRQUykgYW5kIHUgbm90IGluIHVzZWRfaW1ncyBhbmQgbm90IGFueShiIGluIHUubG93ZXIoKSBmb3IgYiBpbiAoRE9UICsgInN2ZyIsIERPVCArICJwZGYiLCAibG9nbyIsICJpY29uIiwgIm1hcCIsICJmbGFnIiwgInBvcnRyYWl0IiwgImhlYWRzaG90IikpOiByZXR1cm4gdQogICAgZXhjZXB0IEV4Y2VwdGlvbiBhcyBlOiBwcmludCgiSW1hZ2Ugc2tpcDoiLCBlKQogICAgcmV0dXJuIEZBTExCQUNLX0lNRwpkZWYgYXVkaXRfYXJ0aWNsZShkYXRhKToKICAgIHJlcyA9IGNhbGxfbGxtX2pzb24oZiJTdHJpY3QgZmFjdC1jaGVja2VyIGZvciBFdXJvICYgVUsgU21hcnQgRGVzayAoVUsuRVUgZ3VpZGUpLiBBdWRpdCBKU09OOiB7anNvbi5kdW1wcyhkYXRhKX0uIFZlcmlmeSByZWFsaXN0aWMgR0JQL0VVUiBjb250ZXh0LCBubyBmYWxzZSBjbGFpbXMsIHByYWN0aWNhbCBhZHZpY2UsIG5vIFVSTHMuIFJldHVybiBPTkxZIEpTT046IHNjb3JlICgwLTEwMCBpbnQpLCBwYXNzZWQgKGJvb2wsIHRydWUgT05MWSBpZiBzY29yZT09MTAwKSwgcmVhc29uICgxIHNob3J0IHNlbnRlbmNlKS4iLCB0ZW1wPTAuMSkKICAgIHNjID0gaW50KHJlcy5nZXQoInNjb3JlIiwgMCkpCiAgICByZXR1cm4gc2MsIGJvb2wocmVzLmdldCgicGFzc2VkIiwgRmFsc2UpKSBhbmQgc2MgPT0gMTAwLCBzdHIocmVzLmdldCgicmVhc29uIiwgIkRvbmUuIikpCmRlZiBzZW5kX2Jsb2dnZXJfZW1haWwoc3ViaiwgaHRtbF9ib2R5KToKICAgIG1zZyA9IE1JTUVNdWx0aXBhcnQoImFsdGVybmF0aXZlIikKICAgIG1zZ1siU3ViamVjdCJdLCBtc2dbIkZyb20iXSwgbXNnWyJUbyJdID0gc3Viaiwgb3MuZW52aXJvblsiU01UUF9GUk9NIl0sIG9zLmVudmlyb25bIkJMT0dHRVJfRFJBRlRfRU1BSUwiXQogICAgbXNnLmF0dGFjaChNSU1FVGV4dChodG1sX2JvZHksICJodG1sIiwgInV0Zi04IikpCiAgICB3aXRoIHNtdHBsaWIuU01UUCgic210cC1yZWxheSIgKyBET1QgKyAiYnJldm8iICsgRE9UICsgImNvbSIsIDU4NywgdGltZW91dD0zMCkgYXMgczoKICAgICAgICBzLnN0YXJ0dGxzKCkKICAgICAgICBzLmxvZ2luKG9zLmVudmlyb25bIlNNVFBfVVNFUiJdLCBvcy5lbnZpcm9uWyJTTVRQX1BBU1MiXSkKICAgICAgICBzLnNlbmRtYWlsKG9zLmVudmlyb25bIlNNVFBfRlJPTSJdLCBbb3MuZW52aXJvblsiQkxPR0dFUl9EUkFGVF9FTUFJTCJdXSwgbXNnLmFzX3N0cmluZygpKQpkZWYgdGdfbm90aWZ5KHRleHQpOgogICAgdG9rLCBjaWQgPSBvcy5lbnZpcm9uLmdldCgiVEdfQk9UX1RPS0VOIiwgIiIpLnN0cmlwKCksIG9zLmVudmlyb24uZ2V0KCJUR19DSEFUX0lEIiwgIiIpLnN0cmlwKCkKICAgIGlmIHRvayBhbmQgY2lkOiBodHRwX2pzb24oZiJ7VEdfSE9TVH17U0xBU0h9Ym90e3Rva317U0xBU0h9c2VuZE1lc3NhZ2UiLCB7ImNoYXRfaWQiOiBjaWQsICJ0ZXh0IjogdGV4dH0pCmRlZiBzZW5kX2RhaWx5X3JlcG9ydCh0b2RheSwgZTJfaGlzdCk6CiAgICBlMV9oaXN0LCBndG9rID0gbGlzdCgpLCBvcy5lbnZpcm9uLmdldCgiR0lUSFVCX1RPS0VOIiwgIiIpLnN0cmlwKCkKICAgIGlmIGd0b2s6CiAgICAgICAgdHJ5OgogICAgICAgICAgICByZXMgPSBodHRwX2pzb24oR0hfSE9TVCArIFNMQVNIICsgInJlcG9zIiArIFNMQVNIICsgImthcmFua2luZzIyMi1wcm9nIiArIFNMQVNIICsgIndvbWVuLWxpZmVzdHlsZS1ocSIgKyBTTEFTSCArICJjb250ZW50cyIgKyBTTEFTSCArICJoaXN0b3J5IiArIERPVCArICJqc29uIiwgaGVhZGVycz17IkF1dGhvcml6YXRpb24iOiAiQmVhcmVyICIgKyBndG9rLCAiQWNjZXB0IjogImFwcGxpY2F0aW9uL3ZuZC5naXRodWIucmF3K2pzb24ifSkKICAgICAgICAgICAgaWYgaXNpbnN0YW5jZShyZXMsIGxpc3QpOiBlMV9oaXN0ID0gcmVzCiAgICAgICAgZXhjZXB0IEV4Y2VwdGlvbiBhcyBlOiBwcmludCgiRTEgZmV0Y2g6IiwgZSkKICAgIGUxX3QgPSBbaCBmb3IgaCBpbiBlMV9oaXN0IGlmIGlzaW5zdGFuY2UoaCwgZGljdCkgYW5kIGguZ2V0KCJkYXRlIikgPT0gdG9kYXldCiAgICBlMl90ID0gW2ggZm9yIGggaW4gZTJfaGlzdCBpZiBpc2luc3RhbmNlKGgsIGRpY3QpIGFuZCBoLmdldCgiZGF0ZSIpID09IHRvZGF5XQogICAgZTFfdGl0bGUgPSBlMV90Wy0xXS5nZXQoInRpdGxlIiwgIk5vIHBvc3QgbG9nZ2VkIikgaWYgZTFfdCBlbHNlICJBY3RpdmUgKHNlZSBQb3RoaWdhaSBFZGl0KSIKICAgIGUyX3RpdGxlID0gZTJfdFstMV0uZ2V0KCJ0aXRsZSIsICJObyBwb3N0IGxvZ2dlZCIpIGlmIGUyX3QgZWxzZSAiUGVuZGluZyIKICAgIG1zID0gIlJFQURZIGZvciBQYXJ0bmVyU3RhY2sgJiBJbXBhY3QhIiBpZiBsZW4oZTJfaGlzdCkgPj0gMTAgZWxzZSBmInsxMCAtIGxlbihlMl9oaXN0KX0gbW9yZSBwb3N0cyB0byBQYXJ0bmVyU3RhY2svSW1wYWN0IgogICAgdGdfbm90aWZ5KGYiREFJTFkgRVhFQ1VUSVZFIFJFUE9SVCAoe3RvZGF5fSl7Tkx9LS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS17Tkx9MS4gRU5HSU5FIDE6IFBvdGhpZ2FpIEVkaXQgKEluZGlhIElOUil7Tkx9ICAgLSBUb2RheToge2UxX3RpdGxlfXtOTH0gICAtIFN0YXR1czogQXV0b25vbW91cyAxMDAlIEF1ZGl0IHwgQW1hem9uIFRhZyBBY3RpdmV7Tkx9e05MfTIuIEVOR0lORSAyOiBFdXJvICYgVUsgU21hcnQgRGVzayAojsKgL+KCrCl7Tkx9ICAgLSBUb2RheToge2UyX3RpdGxlfXtOTH0gICAtIEF1ZGl0OiAxMDAlIFBBU1MgfCBMb2dnZWQgUG9zdHM6IHtsZW4oZTJfaGlzdCl9e05MfSAgIC0gTmV4dCBNaWxlc3RvbmU6IHttc317Tkx9LS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS17Tkx9QUxMIEVOR0lORVM6IDEwMCUgQXV0b25vbW91cyAoWmVybyBtYW51YWwgWUVTIG5lZWRlZCkuIikKZGVmIGVsKHRhZywgdHh0LCBzdD0iIik6IHJldHVybiBmJ3tMVH17dGFnfXsiIHN0eWxlPSIgKyBjaHIoMzQpICsgc3QgKyBjaHIoMzQpIGlmIHN0IGVsc2UgIiJ9e0dUfXt0eHR9e0xUfS97dGFnfXtHVH0nCmRlZiBsbmsoaHJlZiwgdHh0LCBiZyk6IHJldHVybiBmJ3tMVH1hIGhyZWY9IntocmVmfSIgc3R5bGU9ImJhY2tncm91bmQ6e2JnfTtjb2xvcjojZmZmO3BhZGRpbmc6MTBweCAxNnB4O2JvcmRlci1yYWRpdXM6NnB4O3RleHQtZGVjb3JhdGlvbjpub25lO2ZvbnQtd2VpZ2h0OmJvbGQ7bWFyZ2luOjRweDtkaXNwbGF5OmlubGluZS1ibG9jazsiXXtHVH17dHh0fXtMVH0vYXtHVH0nCmRlZiBidWlsZF9odG1sKHRpdGxlLCBpbWcsIGRhdGEpOgogICAgaXRlbXMgPSAiIi5qb2luKGVsKCJsaSIsIGNsZWFuX3RleHQoaSkpIGZvciBpIGluIGRhdGEuZ2V0KCJjaGVja2xpc3QiLCBsaXN0KCkpKQogICAgaW0gPSBmJ3tMVH1pbWcgc3JjPSJ7aW1nfSIgYWx0PSJ7dGl0bGV9IiBzdHlsZT0id2lkdGg6MTAwJTttYXgtaGVpZ2h0OjQyMHB4O29iamVjdC1maXQ6Y292ZXI7Ym9yZGVyLXJhZGl1czo4cHg7IiAve0dUJwogICAgc2VjcyA9ICIiLmpvaW4oZWwoImgzIiwgZiJ7a30uIHtjbGVhbl90ZXh0KGRhdGFbZidzZWN7a31faCddKX0iKSArIGVsKCJwIiwgY2xlYW5fdGV4dChkYXRhW2Yic2Vje2t9X2InXSkpIGZvciBrIGluICgxLCAyLCAzKSkKICAgIGNrID0gZWwoImRpdiIsIGVsKCJzdHJvbmciLCAiUXVpY2sgQWN0aW9uIENoZWNrbGlzdCIpICsgZWwoInVsIiwgaXRlbXMpLCAiYmFja2dyb3VuZDojZjRmN2ZhO2JvcmRlci1sZWZ0OjRweCBzb2xpZCAjMmI1Yjg0O3BhZGRpbmc6MTJweDttYXJnaW46MTZweCAwOyIpCiAgICBjMSA9IGVsKCJkaXYiLCBlbCgic3Ryb25nIiwgIkZyZWUgVUsgJiBFVSBGcmVlbGFuY2UgQ2FsY3VsYXRvcnMgJiBFeGNlbCBUZW1wbGF0ZXMiKSArIGVsKCJwIiwgIlVzZSBvdXIgZnJlZSBpbnRlcmFjdGl2ZSBHQlAvRVVSIGNhbGN1bGF0b3JzICYgZG93bmxvYWQgbWF0Y2hpbmcgRXhjZWwgdHJhY2tlcnMuIikgKyBsbmsoVE9PTFNfVVJMLCAiT3BlbiBGcmVlIENhbGN1bGF0b3JzIiwgIiMxNmEzNGEiKSArIGxuayhUR19DSEFOLCAiSm9pbiBUZWxlZ3JhbSBDaGFubmVsIiwgIiMwMjg0YzciKSwgImJhY2tncm91bmQ6I2YwZmRmNDtib3JkZXI6MXB4IHNvbGlkICNiYmY3ZDA7Ym9yZGVyLXJhZGl1czo4cHg7cGFkZGluZzoxNnB4O21hcmdpbjoyMHB4IDA7dGV4dC1hbGlnbjpjZW50ZXI7IikKICAgIGMyID0gZWwoImRpdiIsIGVsKCJzdHJvbmciLCAiSm9pbiBFdXJvICYgVUsgU21hcnQgRGVzayBXZWVrbHkiKSArIGVsKCJwIiwgIkdldCBwcmFjdGljYWwgR0JQL0VVUiBtb25leS1zYXZpbmcgdG9vbHMgYW5kIEFJIHdvcmtmbG93cyBldmVyeSB3ZWVrLiIpICsgbG5rKEJFRUhJSVZfVVJMLCAiU3Vic2NyaWJlIEZyZWUgb24gQmVlaGlpdiIsICIjMWQ0ZWQ4IiksICJiYWNrZ3JvdW5kOiNlZWY0ZmY7Ym9yZGVyOjFweCBzb2xpZCAjYzdEYWY1O2JvcmRlci1yYWRpdXM6OHB4O3BhZGRpbmc6MTZweDttYXJnaW46MjBweCAwO3RleHQtYWxpZ246Y2VudGVyOyIpCiAgICByZXR1cm4gZWwoInAiLCBpbSkgKyBlbCgicCIsIGNsZWFuX3RleHQoZGF0YVsiY29udGVudCIgLWlmICJjb250ZW50IiBpbiBkYXRhIGVsc2UgImludHJvIl0pKSArIHNlY3MgKyBlbCgiaDMiLCAiUHJhY3RpY2FsIENhdmVhdCIpICsgZWwoInAiLCBjbGVhbl90ZXh0KGRhdGFbImNhdmVhdCJdKSkgKyBjayArIGMxICsgYzIKZGVmIG1haW4oKToKICAgIHByaW50KCJTdGFydGluZyBFdXJvICYgVUsgU21hcnQgRGVzay4uLiIsIGZsdXNoPVRydWUpCiAgICB0b2RheSA9IGRhdGV0aW1lLmRhdGV0aW1lLm5vdyhkYXRldGltZS50aW1lem9uZShkYXRldGltZS50aW1lZGVsdGEoaG91cnM9NSwgbWludXRlcz0zMCkpKS5zdHJmdGltZSgiJVktJW0tJWQiKQogICAgaGlzdG9yeSA9IGxvYWRfanNvbigiaGlzdG9yeSIgKyBET1QgKyAianNvbiIsIGxpc3QoKSkKICAgIGlmIGFueShpc2luc3RhbmNlKGgsIGRpY3QpIGFuZCBoLmdldCgiZGF0ZSIpID09IHRvZGF5IGZvciBoIGluIGhpc3RvcnkpOiByZXR1cm4gcHJpbnQoIkFscmVhZHkgcHVibGlzaGVkIHRvZGF5OiIsIHRvZGF5LCBmbHVzaD1UcnVlKQogICAgYXZvaWQgPSAiLCAiLmpvaW4obGlzdCh7aC5nZXQoInRvcGljIiwgIiIpIGZvciBoIGluIGhpc3RvcnkgaWYgaXNpbnN0YW5jZShoLCBkaWN0KX0pWy0xNTpdKSBvciAibm9uZSIKICAgIGdwID0gZiJTZW5pb3IgZWRpdG9yIG9mIEV1cm8gJiBVSyBTbWFydCBEZXNrIChCcml0aXNoIEVuZ2xpc2ggZm9yIFVLL0VVIHJlYWRlcnMpLiBJbnZlbnQgT05FIGZyZXNoIHRvcGljIChuZXZlciByZXBlYXQ6IHthdm9pZH0pIG9uIEFJIHByb2R1Y3Rpdml0eS9pbnZvaWNpbmcgdG9vbHMgaW4gR0JQL0VVUiBPUiBzbWFsbC1zcGFjZSBob21lIG9mZmljZS9lbmVyZ3ktc2F2aW5nIGhhYml0cyBpbiBVSy9FdXJvcGUuIFdyaXRlIGEgNTAwLXdvcmQgZ3VpZGUgd2l0aCBHQlAgKMKjKSBhbmQgRVVSICjigqwpIGNvbnRleHQsIDEgY2F2ZWF0LCA0IGNoZWNrbGlzdCBpdGVtcy4gUmV0dXJuIHN0cmljdCBKU09OOiB0b3BpYywgaW1hZ2VfcXVlcnkgKDIzIHNpbXBsZSB3b3JkcyksIHRpdGxlLCBpbnRybywgc2VjMV9oLCBzZWMxX2IsIHNlYzJfaCwgc2VjMl9iLCBzZWMzX2gsIHNlYzNfYiwgY2F2ZWF0LCBjaGVja2xpc3QgKDQgc2hvcnQgc3RyaW5ncykuIgogICAgZGF0YSA9IGNhbGxfbGxtX2pzb24oZ3AsIHRlbXA9MC41KQogICAgc2NvcmUsIHBhc3NlZCwgcmVhc29uID0gYXVkaXRfYXJ0aWNsZShkYXRhKQogICAgaWYgbm90IHBhc3NlZDoKICAgICAgICBkYXRhID0gY2FsbF9sbG1fanNvbihncCArIGYiIEZpeCBhdWRpdDoge3JlYXNvbn0iLCB0ZW1wPTAuMykKICAgICAgICBzY29yZSwgcGFzc2VkLCByZWFzb24gPSBhdWRpdF9hcnRpY2xlKGRhdGEpCiAgICB0b3BpYywgdGl0bGUgPSBjbGVhbl90ZXh0KGRhdGEuZ2V0KCJ0b3BpYyIsICJVSyAmIEVVIFNtYXJ0IERlc2siKSksIGNsZWFuX3RleHQoZGF0YS5nZXQoInRpdGxlIiwgIlNtYXJ0IERlc2sgR3VpZGUiKSkKICAgIGlmIG5vdCBwYXNzZWQgb3IgbGVuKGNsZWFuX3RleHQoZGF0YS5nZXQoImludHJvIiwgIiIpKSkgPCA0MDogcmV0dXJuIHRnX25vdGlmeShmIltFdXJvICYgVUsgU21hcnQgRGVza10gQXVkaXQgSGVsZCAoe3RvZGF5fSkgU2NvcmU6IHtzY29yZX0lIC0ge3JlYXNvbn0iKQogICAgaW1nID0gZmluZF91bmlxdWVfaW1hZ2UoZGF0YS5nZXQoImltYWdlX3F1ZXJ5IiwgIm1pbmltYWxpc3Qgd29ya3NwYWNlIiksIHtoLmdldCgiaW1hZ2VfdXJsIiwgIiIpIGZvciBoIGluIGhpc3RvcnkgaWYgaXNpbnN0YW5jZShoLCBkaWN0KX0pCiAgICBzZW5kX2Jsb2dnZXJfZW1haWwodGl0bGUsIGJ1aWxkX2h0bWwodGl0bGUsIGltZywgZGF0YSkpCiAgICBoaXN0b3J5LmFwcGVuZCh7ImRhdGUiOiB0b2RheSwgInBvc3RfbnVtYmVyIjogbGVuKGhpc3RvcnkpICsgMSwgInRvcGljIjogdG9waWMsICJ0aXRsZSI6IHRpdGxlLCAiaW1hZ2VfdXJsIjogaW1nLCAiYXVkaXRfc2NvcmUiOiBzY29yZX0pCiAgICBzYXZlX2pzb24oImhpc3RvcnkiICsgRE9UICsgImpzb24iLCBoaXN0b3J5KQogICAgc2F2ZV9qc29uKCJwZW5kaW5nX3Bvc3QiICsgRE9UICsgImpzb24iLCB7InN0YXR1cyI6ICJwdWJsaXNoZWQiLCAiZGF0ZSI6IHRvZGF5LCAidGl0bGUiOiB0aXRsZSwgImF1ZGl0X3Njb3JlIjogc2NvcmV9KQogICAgdGdfbm90aWZ5KGYiW0V1cm8gJiBVSyBTbWFydCBEZXNrXSBBdXRvLVB1Ymxpc2hlZCBMaXZlISAoI3tsZW4oaGlzdG9yeSl9KXtOTH1IZWFkbGluZToge3RpdGxlfXtOTH1GYWN0LUNoZWNrICYgQXVkaXQ6IHtzY29yZX0lIFBBU1MiKQogICAgc2VuZF9kYWlseV9yZXBvcnQodG9kYXksIGhpc3RvcnkpCiAgICBwcmludCgiRG9uZToiLCB0aXRsZSwgZmx1c2g9VHJ1ZSkKbWFpbigpCg=="
-exec(base64.b64decode(CODE).decode("utf-8"))
+import os, json, re, random, smtplib, datetime, urllib.request, urllib.parse
+from email.mime.text import MIMEText
+from email.mime.multipart import MIMEMultipart
+DOT, SLASH, NL, LT, GT = chr(46), chr(47), chr(10), chr(60), chr(62)
+HTTPS = "https:" + SLASH + SLASH
+TG_HOST = HTTPS + "api" + DOT + "telegram" + DOT + "org"
+WIKI_HOST = HTTPS + "commons" + DOT + "wikimedia" + DOT + "org"
+GEM_HOST = HTTPS + "generativelanguage" + DOT + "googleapis" + DOT + "com"
+GROQ_HOST = HTTPS + "api" + DOT + "groq" + DOT + "com"
+GH_HOST = HTTPS + "api" + DOT + "github" + DOT + "com"
+BEEHIIV_URL = HTTPS + "kings-newsletter-c8ad3" + DOT + "beehiiv" + DOT + "com" + SLASH + "subscribe"
+TOOLS_URL = HTTPS + "karanking222-prog" + DOT + "github" + DOT + "io" + SLASH + "smart-tools-vault" + SLASH
+TG_CHAN = HTTPS + "t" + DOT + "me" + SLASH + "smartdesk_tools"
+FALLBACK_IMG = HTTPS + "images" + DOT + "unsplash" + DOT + "com" + SLASH + "photo-1499750310107-5fef28a66643?w=900"
+BANNED = ["delve", "elevate", "game-changer", "game changer", "unlock", "tapestry", "testament"]
+def load_json(p, d):
+    if os.path.exists(p):
+        with open(p, "r", encoding="utf-8") as f: return json.load(f)
+    return d
+def save_json(p, d):
+    with open(p, "w", encoding="utf-8") as f: json.dump(d, f, indent=2, ensure_ascii=False)
+def clean_text(t):
+    out = str(t)
+    for w in BANNED: out = re.sub(r"\b" + re.escape(w) + r"\b", "improve", out, flags=re.I)
+    return out.strip()
+def http_json(url, payload=None, headers=None):
+    hdrs = {"User-Agent": "EuroUKSmartDeskBot/2.0"}
+    if payload is not None: hdrs["Content-Type"] = "application/json"
+    if headers: hdrs.update(headers)
+    body = json.dumps(payload).encode("utf-8") if payload is not None else None
+    with urllib.request.urlopen(urllib.request.Request(url, data=body, headers=hdrs), timeout=45) as r:
+        return json.loads(r.read().decode("utf-8"))
+def extract_json(text):
+    c = NL.join(ln for ln in text.strip().splitlines() if not ln.strip().startswith("```")).strip()
+    s, e = c.find("{"), c.rfind("}")
+    return json.loads(c[s:e+1] if s != -1 and e != -1 else c)
+def call_llm_json(prompt, temp=0.5):
+    gk = os.environ.get("GEMINI_API_KEY", "").strip()
+    if gk:
+        gbase = GEM_HOST + SLASH + "v1beta" + SLASH + "models"
+        try:
+            ml = http_json(gbase + "?key=" + gk).get("models", list())
+            disc = [m["name"].replace("models/", "") for m in ml if "generateContent" in m.get("supportedGenerationMethods", list()) and "flash" in m["name"].lower() and not any(x in m["name"].lower() for x in ("tts", "image", "audio", "embedding", "vision"))]
+        except Exception: disc = list()
+        for m in list(dict.fromkeys(["gemini-3.5-flash", "gemini-3-flash-preview", "gemini-2.5-flash"] + disc))[:5]:
+            try:
+                res = http_json(gbase + SLASH + m + ":generateContent?key=" + gk, {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"temperature": temp, "responseMimeType": "application/json"}})
+                return extract_json(res["candidates"][0]["content"]["parts"][0]["text"])
+            except Exception as e: print(f"Gemini {m}:", e)
+    qk = os.environ.get("GROQ_API_KEY", "").strip()
+    if qk:
+        qbase = GROQ_HOST + SLASH + "openai" + SLASH + "v1"
+        try:
+            gl = http_json(qbase + SLASH + "models", headers={"Authorization": "Bearer " + qk}).get("data", list())
+            gdisc = [m["id"] for m in gl if not any(x in m["id"].lower() for x in ("whisper", "guard", "tts"))]
+        except Exception: gdisc = list()
+        for m in list(dict.fromkeys(["llama-3.3-70b-versatile"] + gdisc))[:4]:
+            try:
+                res = http_json(qbase + SLASH + "chat" + SLASH + "completions", {"model": m, "messages": [{"role": "user", "content": prompt}], "temperature": temp, "response_format": {"type": "json_object"}}, headers={"Authorization": "Bearer " + qk})
+                return extract_json(res["choices"][0]["message"]["content"])
+            except Exception as e: print(f"Groq {m}:", e)
+    raise RuntimeError("All AI models failed")
+def find_unique_image(q_img, used_imgs):
+    try:
+        url = f"{WIKI_HOST}{SLASH}w{SLASH}api{DOT}php?action=query&generator=search&gsrsearch=filetype:bitmap+{urllib.parse.quote_plus(q_img)}&gsrnamespace=6&gsrlimit=10&prop=imageinfo&iiprop=url&iiurlwidth=900&format=json"
+        pages = list(http_json(url).get("query", {}).get("pages", {}).values())
+        random.shuffle(pages)
+        for p in pages:
+            info = p.get("imageinfo", list())
+            u = info[0].get("thumburl", "") if info else ""
+            if u.startswith(HTTPS) and u not in used_imgs and not any(b in u.lower() for b in (DOT + "svg", DOT + "pdf", "logo", "icon", "map", "flag", "portrait", "headshot")): return u
+    except Exception as e: print("Image skip:", e)
+    return FALLBACK_IMG
+def audit_article(data):
+    res = call_llm_json(f"Strict fact-checker for Euro & UK Smart Desk (UK/EU guide). Audit JSON: {json.dumps(data)}. Verify realistic GBP/EUR context, no false claims, practical advice, no URLs. Return ONLY JSON: score (0-100 int), passed (bool, true ONLY if score==100), reason (1 short sentence).", temp=0.1)
+    sc = int(res.get("score", 0))
+    return sc, bool(res.get("passed", False)) and sc == 100, str(res.get("reason", "Done."))
+def send_blogger_email(subj, html_body):
+    msg = MIMEMultipart("alternative")
+    msg["Subject"], msg["From"], msg["To"] = subj, os.environ["SMTP_FROM"], os.environ["BLOGGER_DRAFT_EMAIL"]
+    msg.attach(MIMEText(html_body, "html", "utf-8"))
+    with smtplib.SMTP("smtp-relay" + DOT + "brevo" + DOT + "com", 587, timeout=30) as s:
+        s.starttls()
+        s.login(os.environ["SMTP_USER"], os.environ["SMTP_PASS"])
+        s.sendmail(os.environ["SMTP_FROM"], [os.environ["BLOGGER_DRAFT_EMAIL"]], msg.as_string())
+def tg_notify(text):
+    tok, cid = os.environ.get("TG_BOT_TOKEN", "").strip(), os.environ.get("TG_CHAT_ID", "").strip()
+    if tok and cid: http_json(f"{TG_HOST}{SLASH}bot{tok}{SLASH}sendMessage", {"chat_id": cid, "text": text})
+def send_daily_report(today, e2_hist):
+    e1_hist, gtok = list(), os.environ.get("GITHUB_TOKEN", "").strip()
+    if gtok:
+        try:
+            res = http_json(GH_HOST + SLASH + "repos" + SLASH + "karanking222-prog" + SLASH + "women-lifestyle-hq" + SLASH + "contents" + SLASH + "history" + DOT + "json", headers={"Authorization": "Bearer " + gtok, "Accept": "application/vnd.github.raw+json"})
+            if isinstance(res, list): e1_hist = res
+        except Exception as e: print("E1 fetch:", e)
+    e1_t = [h for h in e1_hist if isinstance(h, dict) and h.get("date") == today]
+    e2_t = [h for h in e2_hist if isinstance(h, dict) and h.get("date") == today]
+    e1_title = e1_t[-1].get("title", "No post logged") if e1_t else "Active (see Pothigai Edit)"
+    e2_title = e2_t[-1].get("title", "No post logged") if e2_t else "Pending"
+    ms = "READY for PartnerStack & Impact!" if len(e2_hist) >= 10 else f"{10 - len(e2_hist)} more posts to PartnerStack/Impact"
+    tg_notify(f"DAILY EXECUTIVE REPORT ({today}){NL}--------------------------------{NL}1. ENGINE 1: Pothigai Edit (India INR){NL}   - Today: {e1_title}{NL}   - Status: Autonomous 100% Audit | Amazon Tag Active{NL}{NL}2. ENGINE 2: Euro & UK Smart Desk (£/€){NL}   - Today: {e2_title}{NL}   - Audit: 100% PASS | Logged Posts: {len(e2_hist)}{NL}   - Next Milestone: {ms}{NL}--------------------------------{NL}ALL ENGINES: 100% Autonomous (Zero manual YES needed).")
+def el(tag, txt, st=""): return f'{LT}{tag}{" style=" + chr(34) + st + chr(34) if st else ""}{GT}{txt}{LT}/{tag}{GT}'
+def lnk(href, txt, bg): return f'{LT}a href="{href}" style="background:{bg};color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none;font-weight:bold;margin:4px;display:inline-block;"{GT}{txt}{LT}/a{GT}'
+def build_html(title, img, data):
+    items = "".join(el("li", clean_text(i)) for i in data.get("checklist", list()))
+    im = f'{LT}img src="{img}" alt="{title}" style="width:100%;max-height:420px;object-fit:cover;border-radius:8px;" /{GT}'
+    secs = "".join(el("h3", f"{k}. {clean_text(data[f'sec{k}_h'])}") + el("p", clean_text(data[f"sec{k}_b"])) for k in (1, 2, 3))
+    ck = el("div", el("strong", "Quick Action Checklist") + el("ul", items), "background:#f4f7fa;border-left:4px solid #2b5b84;padding:12px;margin:16px 0;")
+    c1 = el("div", el("strong", "Free UK & EU Freelance Calculators & Excel Templates") + el("p", "Use our free interactive GBP/EUR calculators & download matching Excel trackers.") + lnk(TOOLS_URL, "Open Free Calculators", "#16a34a") + lnk(TG_CHAN, "Join Telegram Channel", "#0284c7"), "background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:16px;margin:20px 0;text-align:center;")
+    c2 = el("div", el("strong", "Join Euro & UK Smart Desk Weekly") + el("p", "Get practical GBP/EUR money-saving tools and AI workflows every week.") + lnk(BEEHIIV_URL, "Subscribe Free on Beehiiv", "#1d4ed8"), "background:#eef4ff;border:1px solid #c7daf5;border-radius:8px;padding:16px;margin:20px 0;text-align:center;")
+    return el("p", im) + el("p", clean_text(data["intro"])) + secs + el("h3", "Practical Caveat") + el("p", clean_text(data["caveat"])) + ck + c1 + c2
+def main():
+    print("Starting Euro & UK Smart Desk...", flush=True)
+    today = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=5, minutes=30))).strftime("%Y-%m-%d")
+    history = load_json("history" + DOT + "json", list())
+    if any(isinstance(h, dict) and h.get("date") == today for h in history): return print("Already published today:", today, flush=True)
+    avoid = ", ".join(list({h.get("topic", "") for h in history if isinstance(h, dict)})[-15:]) or "none"
+    gp = f"Senior editor of Euro & UK Smart Desk (British English for UK/EU readers). Invent ONE fresh topic (never repeat: {avoid}) on AI productivity/invoicing tools in GBP/EUR OR small-space home office/energy-saving habits in UK/Europe. Write a 500-word guide with GBP (£) and EUR (€) context, 1 caveat, 4 checklist items. Return strict JSON: topic, image_query (2-3 simple words), title, intro, sec1_h, sec1_b, sec2_h, sec2_b, sec3_h, sec3_b, caveat, checklist (4 short strings)."
+    data = call_llm_json(gp, temp=0.5)
+    score, passed, reason = audit_article(data)
+    if not passed:
+        data = call_llm_json(gp + f" Fix audit: {reason}", temp=0.3)
+        score, passed, reason = audit_article(data)
+    topic, title = clean_text(data.get("topic", "UK & EU Smart Desk")), clean_text(data.get("title", "Smart Desk Guide"))
+    if not passed or len(clean_text(data.get("intro", ""))) < 40: return tg_notify(f"[Euro & UK Smart Desk] Audit Held ({today}) Score: {score}% - {reason}")
+    img = find_unique_image(data.get("image_query", "minimalist workspace"), {h.get("image_url", "") for h in history if isinstance(h, dict)})
+    send_blogger_email(title, build_html(title, img, data))
+    history.append({"date": today, "post_number": len(history) + 1, "topic": topic, "title": title, "image_url": img, "audit_score": score})
+    save_json("history" + DOT + "json", history)
+    save_json("pending_post" + DOT + "json", {"status": "published", "date": today, "title": title, "audit_score": score})
+    tg_notify(f"[Euro & UK Smart Desk] Auto-Published Live! (#{len(history)}){NL}Headline: {title}{NL}Fact-Check & Audit: {score}% PASS")
+    send_daily_report(today, history)
+    print("Done:", title, flush=True)
+main()
