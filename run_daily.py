@@ -3,10 +3,8 @@ from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 DOT, SLASH, NL, LT, GT = chr(46), chr(47), chr(10), chr(60), chr(62)
 HTTPS = "https:" + SLASH + SLASH
-TG_HOST = HTTPS + "api" + DOT + "telegram" + DOT + "org"
-WIKI_HOST = HTTPS + "commons" + DOT + "wikimedia" + DOT + "org"
-GEM_HOST = HTTPS + "generativelanguage" + DOT + "googleapis" + DOT + "com"
-GROQ_HOST = HTTPS + "api" + DOT + "groq" + DOT + "com"
+TG_HOST, WIKI_HOST = HTTPS + "api" + DOT + "telegram" + DOT + "org", HTTPS + "commons" + DOT + "wikimedia" + DOT + "org"
+GEM_HOST, GROQ_HOST = HTTPS + "generativelanguage" + DOT + "googleapis" + DOT + "com", HTTPS + "api" + DOT + "groq" + DOT + "com"
 GH_HOST = HTTPS + "api" + DOT + "github" + DOT + "com"
 BEEHIIV_URL = HTTPS + "kings-newsletter-c8ad3" + DOT + "beehiiv" + DOT + "com" + SLASH + "subscribe"
 TOOLS_URL = HTTPS + "karanking222-prog" + DOT + "github" + DOT + "io" + SLASH + "smart-tools-vault" + SLASH
@@ -37,18 +35,18 @@ def extract_json(text):
 def call_llm_json(prompt, temp=0.5):
     gk = os.environ.get("GEMINI_API_KEY", "").strip()
     if gk:
-        gbase = GEM_HOST + SLASH + "v1beta" + SLASH + "models"
+        gbase = GEM_HOST + SLASH + "v1beta" + SLASH + "models" + SLASH
         for m in ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"]:
             try:
-                res = http_json(gbase + SLASH + m + ":generateContent?key=" + gk, {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"temperature": temp, "responseMimeType": "application/json"}})
+                res = http_json(gbase + m + ":generateContent?key=" + gk, {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"temperature": temp, "responseMimeType": "application/json"}})
                 return extract_json(res["candidates"][0]["content"]["parts"][0]["text"])
             except Exception as e: print(f"Gemini {m}:", e)
     qk = os.environ.get("GROQ_API_KEY", "").strip()
     if qk:
-        qbase = GROQ_HOST + SLASH + "openai" + SLASH + "v1"
+        qurl = GROQ_HOST + SLASH + "openai" + SLASH + "v1" + SLASH + "chat" + SLASH + "completions"
         for m in ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"]:
             try:
-                res = http_json(qbase + SLASH + "chat" + SLASH + "completions", {"model": m, "messages": [{"role": "user", "content": prompt}], "temperature": temp, "response_format": {"type": "json_object"}}, headers={"Authorization": "Bearer " + qk})
+                res = http_json(qurl, {"model": m, "messages": [{"role": "user", "content": prompt}], "temperature": temp, "response_format": {"type": "json_object"}}, headers={"Authorization": "Bearer " + qk})
                 return extract_json(res["choices"][0]["message"]["content"])
             except Exception as e: print(f"Groq {m}:", e)
     raise RuntimeError("All AI models failed")
@@ -101,18 +99,17 @@ def build_html(title, img, data):
     c1 = el("div", el("strong", "Free UK & EU Freelance Calculators & Excel Templates") + el("p", "Use our free interactive GBP/EUR calculators & download matching Excel trackers.") + lnk(TOOLS_URL, "Open Free Calculators", "#16a34a") + lnk(TG_CHAN, "Join Telegram Channel", "#0284c7"), "background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:16px;margin:20px 0;text-align:center;")
     c2 = el("div", el("strong", "Join Euro & UK Smart Desk Weekly") + el("p", "Get practical GBP/EUR money-saving tools and AI workflows every week.") + lnk(BEEHIIV_URL, "Subscribe Free on Beehiiv", "#1d4ed8"), "background:#eef4ff;border:1px solid #c7daf5;border-radius:8px;padding:16px;margin:20px 0;text-align:center;")
     return el("p", im) + el("p", clean_text(data["intro"])) + secs + el("h3", "Practical Caveat") + el("p", clean_text(data["caveat"])) + ck + c1 + c2
-def publish_post(today, history, topic, title, data, score):
-    img = find_unique_image(data.get("image_query", "minimalist workspace"), {h.get("image_url", "") for h in history if isinstance(h, dict)})
-    send_blogger_email(title, build_html(title, img, data))
-    history.append({"date": today, "post_number": len(history) + 1, "topic": topic, "title": title, "image_url": img, "audit_score": score})
-    save_json("history" + DOT + "json", history)
-    save_json("pending_post" + DOT + "json", {"status": "published", "date": today, "title": title, "audit_score": score})
-    tg_notify(f"[Euro & UK Smart Desk] Auto-Published Live! (#{len(history)}){NL}Headline: {title}{NL}Fact-Check & Audit: {score}% PASS")
-    send_daily_report(today, history)
-    print("Done:", title)
 def main():
     print("Starting Euro & UK Smart Desk...")
     today = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=5, minutes=30))).strftime("%Y-%m-%d")
     history = load_json("history" + DOT + "json", list())
     if any(isinstance(h, dict) and h.get("date") == today for h in history): return print("Already published today:", today)
     avoid = ", ".join(list({h.get("topic", "") for h in history if isinstance(h, dict)})[-15:]) or "none"
+    gp = f"Senior editor of Euro & UK Smart Desk (British English for UK/EU readers). Invent ONE fresh topic (never repeat: {avoid}) on AI productivity/invoicing tools in GBP/EUR OR small-space home office/energy-saving habits in UK/Europe. Write a 500-word guide with GBP (£) and EUR (€) context, 1 caveat, 4 checklist items. Return strict JSON: topic, image_query (2-3 simple words), title, intro, sec1_h, sec1_b, sec2_h, sec2_b, sec3_h, sec3_b, caveat, checklist (4 short strings)."
+    data = call_llm_json(gp, temp=0.5)
+    score, passed, reason = audit_article(data)
+    if not passed:
+        data = call_llm_json(gp + f" Fix audit: {reason}", temp=0.3)
+        score, passed, reason = audit_article(data)
+    topic, title = clean_text(data.get("topic", "UK & EU Smart Desk")), clean_text(data.get("title", "Smart Desk Guide"))
+    if not passed or len(clean_text(data.get("intro", ""))) < 40: return tg_notify(f"[Euro & UK Smart Desk] Audit Held ({today}) Score: {score}% - {reason}")
