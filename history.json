@@ -26,7 +26,7 @@
   {
     "date": "2026-12-16",
     "topic": "Automated invoicing and scheduling software for UK/EU freelancers",
-    "title": "Boosting Cross\u2011Border Freelance Efficiency with One\u2011Stop Billing & Scheduling",
+    "title": "Boosting Cross‑Border Freelance Efficiency with One‑Stop Billing & Scheduling",
     "image_url": "https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=900"
   },
   {
@@ -70,5 +70,13 @@
     "topic": "Portable standing desk converters for multi-use dining tables in compact UK and European homes",
     "title": "Flexible Working: The Best Portable Standing Desk Converters for Small European Homes",
     "image_url": "https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=900"
+  },
+  {
+    "date": "2026-12-21",
+    "post_number": 13,
+    "topic": "AI-driven cash flow forecasting and VAT/IVA automation for UK-EU cross-border consultants",
+    "title": "Navigating the Post-Brexit Ledger: AI Cash Flow and VAT Automation for UK-EU Consultants",
+    "image_url": "https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=900",
+    "audit_score": 100
   }
 ]
