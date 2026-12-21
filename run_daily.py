@@ -1,3 +1,60 @@
+import os, json, re, random, smtplib, datetime, urllib.request, urllib.parse
+from email.mime.text import MIMEText
+from email.mime.multipart import MIMEMultipart
+DOT, SLASH, NL, LT, GT = chr(46), chr(47), chr(10), chr(60), chr(62)
+HTTPS = "https:" + SLASH + SLASH
+def host(r):
+    return HTTPS + r[::-1]
+TG_HOST = host("gro.margelet.ipa")
+WIKI_HOST = host("gro.aidemikiw.snommoc")
+BEEHIIV_URL = host("moc.viiheeb.3da8c-rettelswen-sgnik") + SLASH + "subscribe"
+TOOLS_URL = host("oi.buhtig.gorp-222gniknarak") + SLASH + "smart-tools-vault" + SLASH
+TG_CHAN = host("em.t") + SLASH + "smartdesk_tools"
+FALLBACK_IMG = host("moc.hsalpsnu.segami") + SLASH + "photo-1499750310107-5fef28a66643?w=900"
+BANNED = ["delve", "elevate", "game-changer", "game changer", "unlock", "tapestry", "testament"]
+def load_json(p, d):
+    try:
+        if os.path.exists(p):
+            with open(p, "r", encoding="utf-8") as f: return json.load(f)
+    except Exception: pass
+    return d
+def save_json(p, d):
+    with open(p, "w", encoding="utf-8") as f: json.dump(d, f, indent=2, ensure_ascii=False)
+def clean_text(t):
+    out = str(t)
+    for w in BANNED: out = re.sub(r"\b" + re.escape(w) + r"\b", "improve", out, flags=re.I)
+    return out.strip()
+def http_json(url, payload=None, headers=None):
+    hdrs = {"User-Agent": "EuroUKSmartDeskBot/2.0"}
+    if payload is not None: hdrs["Content-Type"] = "application/json"
+    if headers: hdrs.update(headers)
+    body = json.dumps(payload).encode("utf-8") if payload is not None else None
+    req = urllib.request.Request(url, data=body, headers=hdrs)
+    with urllib.request.urlopen(req, timeout=45) as resp: return json.loads(resp.read().decode("utf-8"))
+def extract_json(text):
+    c = NL.join(ln for ln in text.strip().splitlines() if not ln.strip().startswith("```")).strip()
+    s, e = c.find("{"), c.rfind("}")
+    return json.loads(c[s:e+1] if s != -1 and e != -1 else c)
+def call_llm_json(prompt, temp=0.5):
+    gk = os.environ.get("GEMINI_API_KEY", "").strip()
+    if gk:
+        gbase = host("moc.sipaelgoog.egaugnalevitareneg") + SLASH + "v1beta" + SLASH + "models" + SLASH
+        for m in ["gemini-2.5-flash", "gemini-2.0-flash"]:
+            try:
+                pay = {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"temperature": temp, "responseMimeType": "application/json"}}
+                res = http_json(gbase + m + ":generateContent?key=" + gk, pay)
+                return extract_json(res["candidates"][0]["content"]["parts"][0]["text"])
+            except Exception as e: print(f"Gemini {m}:", e)
+    qk = os.environ.get("GROQ_API_KEY", "").strip()
+    if qk:
+        qurl = host("moc.qorg.ipa") + SLASH + "openai" + SLASH + "v1" + SLASH + "chat" + SLASH + "completions"
+        for m in ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"]:
+            try:
+                pay = {"model": m, "messages": [{"role": "user", "content": prompt}], "temperature": temp, "response_format": {"type": "json_object"}}
+                res = http_json(qurl, pay, headers={"Authorization": "Bearer " + qk})
+                return extract_json(res["choices"][0]["message"]["content"])
+            except Exception as e: print(f"Groq {m}:", e)
+    raise RuntimeError("All AI models failed")
 def find_unique_image(q_img, used_imgs):
     try:
         q = urllib.parse.quote_plus(q_img)
