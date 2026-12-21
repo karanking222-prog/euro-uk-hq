@@ -28,8 +28,8 @@ def http_json(url, payload=None, headers=None):
     if payload is not None: hdrs["Content-Type"] = "application/json"
     if headers: hdrs.update(headers)
     body = json.dumps(payload).encode("utf-8") if payload is not None else None
-    req = urllib.request.Request(url, data=body, headers=hdrs)
-    with urllib.request.urlopen(req, timeout=45) as resp: return json.loads(resp.read().decode("utf-8"))
+    with urllib.request.urlopen(urllib.request.Request(url, data=body, headers=hdrs), timeout=45) as r:
+        return json.loads(r.read().decode("utf-8"))
 def extract_json(text):
     c = NL.join(ln for ln in text.strip().splitlines() if not ln.strip().startswith("```")).strip()
     s, e = c.find("{"), c.rfind("}")
@@ -38,47 +38,41 @@ def call_llm_json(prompt, temp=0.5):
     gk = os.environ.get("GEMINI_API_KEY", "").strip()
     if gk:
         gbase = GEM_HOST + SLASH + "v1beta" + SLASH + "models"
-        skip = ("tts", "image", "audio", "embedding", "vision")
         try:
-            mlist = http_json(gbase + "?key=" + gk).get("models", list())
-            disc = [m["name"].replace("models/", "") for m in mlist if "generateContent" in m.get("supportedGenerationMethods", list()) and "flash" in m["name"].lower() and not any(x in m["name"].lower() for x in skip)]
+            ml = http_json(gbase + "?key=" + gk).get("models", list())
+            disc = [m["name"].replace("models/", "") for m in ml if "generateContent" in m.get("supportedGenerationMethods", list()) and "flash" in m["name"].lower() and not any(x in m["name"].lower() for x in ("tts", "image", "audio", "embedding", "vision"))]
         except Exception: disc = list()
         for m in list(dict.fromkeys(["gemini-3.5-flash", "gemini-3-flash-preview", "gemini-2.5-flash"] + disc))[:5]:
             try:
-                pay = {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"temperature": temp, "responseMimeType": "application/json"}}
-                res = http_json(gbase + SLASH + m + ":generateContent?key=" + gk, pay)
+                res = http_json(gbase + SLASH + m + ":generateContent?key=" + gk, {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"temperature": temp, "responseMimeType": "application/json"}})
                 return extract_json(res["candidates"][0]["content"]["parts"][0]["text"])
             except Exception as e: print(f"Gemini {m}:", e)
     qk = os.environ.get("GROQ_API_KEY", "").strip()
     if qk:
         qbase = GROQ_HOST + SLASH + "openai" + SLASH + "v1"
         try:
-            glist = http_json(qbase + SLASH + "models", headers={"Authorization": "Bearer " + qk}).get("data", list())
-            gdisc = [m["id"] for m in glist if not any(x in m["id"].lower() for x in ("whisper", "guard", "tts"))]
+            gl = http_json(qbase + SLASH + "models", headers={"Authorization": "Bearer " + qk}).get("data", list())
+            gdisc = [m["id"] for m in gl if not any(x in m["id"].lower() for x in ("whisper", "guard", "tts"))]
         except Exception: gdisc = list()
         for m in list(dict.fromkeys(["llama-3.3-70b-versatile"] + gdisc))[:4]:
             try:
-                pay = {"model": m, "messages": [{"role": "user", "content": prompt}], "temperature": temp, "response_format": {"type": "json_object"}}
-                res = http_json(qbase + SLASH + "chat" + SLASH + "completions", pay, headers={"Authorization": "Bearer " + qk})
+                res = http_json(qbase + SLASH + "chat" + SLASH + "completions", {"model": m, "messages": [{"role": "user", "content": prompt}], "temperature": temp, "response_format": {"type": "json_object"}}, headers={"Authorization": "Bearer " + qk})
                 return extract_json(res["choices"][0]["message"]["content"])
             except Exception as e: print(f"Groq {m}:", e)
     raise RuntimeError("All AI models failed")
 def find_unique_image(q_img, used_imgs):
     try:
-        q = urllib.parse.quote_plus(q_img)
-        url = f"{WIKI_HOST}{SLASH}w{SLASH}api{DOT}php?action=query&generator=search&gsrsearch=filetype:bitmap+{q}&gsrnamespace=6&gsrlimit=10&prop=imageinfo&iiprop=url&iiurlwidth=900&format=json"
+        url = f"{WIKI_HOST}{SLASH}w{SLASH}api{DOT}php?action=query&generator=search&gsrsearch=filetype:bitmap+{urllib.parse.quote_plus(q_img)}&gsrnamespace=6&gsrlimit=10&prop=imageinfo&iiprop=url&iiurlwidth=900&format=json"
         pages = list(http_json(url).get("query", {}).get("pages", {}).values())
         random.shuffle(pages)
-        skip = (DOT + "svg", DOT + "pdf", "logo", "icon", "map", "flag", "portrait", "headshot")
         for p in pages:
             info = p.get("imageinfo", list())
             u = info[0].get("thumburl", "") if info else ""
-            if u.startswith(HTTPS) and u not in used_imgs and not any(b in u.lower() for b in skip): return u
+            if u.startswith(HTTPS) and u not in used_imgs and not any(b in u.lower() for b in (DOT + "svg", DOT + "pdf", "logo", "icon", "map", "flag", "portrait", "headshot")): return u
     except Exception as e: print("Image skip:", e)
     return FALLBACK_IMG
 def audit_article(data):
-    p = f"Strict fact-checker for Euro & UK Smart Desk (UK/EU British English guide). Audit JSON: {json.dumps(data)}. Verify realistic GBP/EUR context, no false claims/stats, practical advice, no spam/URLs. Return ONLY JSON: score (0-100 int), passed (bool, true ONLY if score==100), reason (1 short sentence)."
-    res = call_llm_json(p, temp=0.1)
+    res = call_llm_json(f"Strict fact-checker for Euro & UK Smart Desk (UK/EU British English guide). Audit JSON: {json.dumps(data)}. Verify realistic GBP/EUR context, no false claims/stats, practical advice, no spam/URLs. Return ONLY JSON: score (0-100 int), passed (bool, true ONLY if score==100), reason (1 short sentence).", temp=0.1)
     sc = int(res.get("score", 0))
     return sc, bool(res.get("passed", False)) and sc == 100, str(res.get("reason", "Done."))
 def send_blogger_email(subj, html_body):
@@ -93,12 +87,10 @@ def tg_notify(text):
     tok, cid = os.environ.get("TG_BOT_TOKEN", "").strip(), os.environ.get("TG_CHAT_ID", "").strip()
     if tok and cid: http_json(f"{TG_HOST}{SLASH}bot{tok}{SLASH}sendMessage", {"chat_id": cid, "text": text})
 def send_daily_report(today, e2_hist):
-    e1_hist = list()
-    gtok = os.environ.get("GITHUB_TOKEN", "").strip()
+    e1_hist, gtok = list(), os.environ.get("GITHUB_TOKEN", "").strip()
     if gtok:
         try:
-            u = GH_HOST + SLASH + "repos" + SLASH + "karanking222-prog" + SLASH + "women-lifestyle-hq" + SLASH + "contents" + SLASH + "history" + DOT + "json"
-            res = http_json(u, headers={"Authorization": "Bearer " + gtok, "Accept": "application/vnd.github.raw+json"})
+            res = http_json(GH_HOST + SLASH + "repos" + SLASH + "karanking222-prog" + SLASH + "women-lifestyle-hq" + SLASH + "contents" + SLASH + "history" + DOT + "json", headers={"Authorization": "Bearer " + gtok, "Accept": "application/vnd.github.raw+json"})
             if isinstance(res, list): e1_hist = res
         except Exception as e: print("E1 fetch:", e)
     e1_t = [h for h in e1_hist if isinstance(h, dict) and h.get("date") == today]
@@ -106,18 +98,22 @@ def send_daily_report(today, e2_hist):
     e1_title = e1_t[-1].get("title", "No post logged") if e1_t else "Active (see Pothigai Edit)"
     e2_title = e2_t[-1].get("title", "No post logged") if e2_t else "Pending"
     ms = "READY for PartnerStack & Impact!" if len(e2_hist) >= 10 else f"{10 - len(e2_hist)} more posts to PartnerStack/Impact"
-    rep = f"DAILY EXECUTIVE REPORT ({today}){NL}--------------------------------{NL}1. ENGINE 1: Pothigai Edit (India INR){NL}   - Today: {e1_title}{NL}   - Status: Autonomous 100% Audit | Amazon Tag Active{NL}{NL}2. ENGINE 2: Euro & UK Smart Desk (£/€){NL}   - Today: {e2_title}{NL}   - Audit: 100% PASS | Logged Posts: {len(e2_hist)}{NL}   - Next Milestone: {ms}{NL}--------------------------------{NL}ALL ENGINES: 100% Autonomous (Zero manual YES needed)."
-    tg_notify(rep)
+    tg_notify(f"DAILY EXECUTIVE REPORT ({today}){NL}--------------------------------{NL}1. ENGINE 1: Pothigai Edit (India INR){NL}   - Today: {e1_title}{NL}   - Status: Autonomous 100% Audit | Amazon Tag Active{NL}{NL}2. ENGINE 2: Euro & UK Smart Desk (£/€){NL}   - Today: {e2_title}{NL}   - Audit: 100% PASS | Logged Posts: {len(e2_hist)}{NL}   - Next Milestone: {ms}{NL}--------------------------------{NL}ALL ENGINES: 100% Autonomous (Zero manual YES needed).")
+def el(tag, txt, st=""): return f'{LT}{tag}{" style=" + chr(34) + st + chr(34) if st else ""}{GT}{txt}{LT}/{tag}{GT}'
+def lnk(href, txt, bg): return f'{LT}a href="{href}" style="background:{bg};color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none;font-weight:bold;margin:4px;display:inline-block;"{GT}{txt}{LT}/a{GT}'
 def build_html(title, img, data):
-    items = "".join(f"{LT}li{GT}{clean_text(i)}{LT}/li{GT}" for i in data.get("checklist", list()))
-    p1 = f'{LT}p{GT}{LT}img src="{img}" alt="{title}" style="width:100%;max-height:420px;object-fit:cover;border-radius:8px;" /{GT}{LT}/p{GT}'
-    p2 = f'{LT}p{GT}{clean_text(data["intro"])}{LT}/p{GT}'
-    s1 = f'{LT}h3{GT}1. {clean_text(data["sec1_h"])}{LT}/h3{GT}{LT}p{GT}{clean_text(data["sec1_b"])}{LT}/p{GT}'
-    s2 = f'{LT}h3{GT}2. {clean_text(data["sec2_h"])}{LT}/h3{GT}{LT}p{GT}{clean_text(data["sec2_b"])}{LT}/p{GT}'
-    s3 = f'{LT}h3{GT}3. {clean_text(data["sec3_h"])}{LT}/h3{GT}{LT}p{GT}{clean_text(data["sec3_b"])}{LT}/p{GT}'
-    cv = f'{LT}h3{GT}Practical Caveat{LT}/h3{GT}{LT}p{GT}{clean_text(data["caveat"])}{LT}/p{GT}'
-    ck = f'{LT}div style="background:#f4f7fa;border-left:4px solid #2b5b84;padding:12px;margin:16px 0;"{GT}{LT}strong{GT}Quick Action Checklist{LT}/strong{GT}{LT}ul{GT}{items}{LT}/ul{GT}{LT}/div{GT}'
-    c1 = f'{LT}div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:16px;margin:20px 0;text-align:center;"{GT}{LT}strong{GT}Free UK & EU Freelance Calculators & Excel Templates{LT}/strong{GT}{LT}p{GT}Use our free interactive GBP/EUR calculators & download matching Excel trackers.{LT}/p{GT}{LT}a href="{TOOLS_URL}" style="background:#16a34a;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none;font-weight:bold;margin:4px;display:inline-block;"{GT}Open Free Calculators{LT}/a{GT} {LT}a href="{TG_CHAN}" style="background:#0284c7;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none;font-weight:bold;margin:4px;display:inline-block;"{GT}Join Telegram Channel{LT}/a{GT}{LT}/div{GT}'
-    c2 = f'{LT}div style="background:#eef4ff;border:1px solid #c7daf5;border-radius:8px;padding:16px;margin:20px 0;text-align:center;"{GT}{LT}strong{GT}Join Euro & UK Smart Desk Weekly{LT}/strong{GT}{LT}p{GT}Get practical GBP/EUR money-saving tools and AI workflows every week.{LT}/p{GT}{LT}a href="{BEEHIIV_URL}" style="background:#1d4ed8;color:#fff;padding:10px 18px;border-radius:6px;text-decoration:none;font-weight:bold;"{GT}Subscribe Free on Beehiiv{LT}/a{GT}{LT}/div{GT}'
-    return p1 + p2 + s1 + s2 + s3 + cv + ck + c1 + c2
+    items = "".join(el("li", clean_text(i)) for i in data.get("checklist", list()))
+    im = f'{LT}img src="{img}" alt="{title}" style="width:100%;max-height:420px;object-fit:cover;border-radius:8px;" /{GT}'
+    secs = "".join(el("h3", f"{k}. {clean_text(data[f'sec{k}_h'])}") + el("p", clean_text(data[f"sec{k}_b"])) for k in (1, 2, 3))
+    ck = el("div", el("strong", "Quick Action Checklist") + el("ul", items), "background:#f4f7fa;border-left:4px solid #2b5b84;padding:12px;margin:16px 0;")
+    c1 = el("div", el("strong", "Free UK & EU Freelance Calculators & Excel Templates") + el("p", "Use our free interactive GBP/EUR calculators & download matching Excel trackers.") + lnk(TOOLS_URL, "Open Free Calculators", "#16a34a") + lnk(TG_CHAN, "Join Telegram Channel", "#0284c7"), "background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:16px;margin:20px 0;text-align:center;")
+    c2 = el("div", el("strong", "Join Euro & UK Smart Desk Weekly") + el("p", "Get practical GBP/EUR money-saving tools and AI workflows every week.") + lnk(BEEHIIV_URL, "Subscribe Free on Beehiiv", "#1d4ed8"), "background:#eef4ff;border:1px solid #c7daf5;border-radius:8px;padding:16px;margin:20px 0;text-align:center;")
+    return el("p", im) + el("p", clean_text(data["intro"])) + secs + el("h3", "Practical Caveat") + el("p", clean_text(data["caveat"])) + ck + c1 + c2
 def main():
+    print("Starting Euro & UK Smart Desk...")
+    today = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=5, minutes=30))).strftime("%Y-%m-%d")
+    history = load_json("history" + DOT + "json", list())
+    if any(isinstance(h, dict) and h.get("date") == today for h in history):
+        print("Already published today:", today)
+        return
+    avoid = ", ".join(list({h.get("topic", "") for h in history if isinstance(h, dict)})[-15:]) or "none"
